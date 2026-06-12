@@ -21,4 +21,4 @@
 - Prepared a new GPU job to rerun the scaled class-conditioned benchmark with a paper-relevant 59% normalized-FLOP schedule.
 
 ## Stop Justification
-- Not stopped. A LoRA-based verification job is being submitted.
+- Completed at milestone `secondary_claims`.
