@@ -40,4 +40,4 @@
 - Evaluated multiple lower-compute settings: 72%, 62%, and 44% normalized FLOPs, with no diversity collapse and a monotonic quality-compute tradeoff.
 
 ## Stop Justification
-- Stopped at `core_claim_plus`: the central method works on the scaled procedural benchmark, with multiple compute settings. Full ImageNet, text-to-image, and video experiments remain out of scope for the available budget.
+- Completed at milestone `core_claim_plus`.

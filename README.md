@@ -1,26 +1,133 @@
+# Overview
+
+- **Paper ID:** 2502.20126
+- **Title:** FlexiDiT: Your Diffusion Transformer Can Easily Generate High-Quality Samples with Less Compute
+- **Domain:** Computer Vision / Diffusion Transformers
+- **TL;DR:** FlexiDiT makes one diffusion transformer operate at multiple patch sizes so early denoising steps can use fewer tokens and lower compute without losing much generation quality.
+
+## Short Summary
+
+The paper addresses the high inference cost of diffusion transformers, where every denoising step normally uses the same compute. It modifies DiT patch embedding and de-embedding so the same model can process different patch sizes, then schedules cheaper large-patch denoising at early steps and standard small-patch denoising later. The reported results show large denoising-FLOP reductions for class-conditioned images, text-conditioned images, and text-conditioned videos while maintaining quality metrics.
+
+## Key Results
+
+- DiT-XL/2 on ImageNet keeps similar FID at roughly 60% of full denoising compute.
+- Text-to-image models match FID, CLIP, and VQA scores at about 58-69% compute depending on the model.
+- Video DiT reaches roughly 25% compute with little VBench degradation in the paper's reported setting.
+
+---
+
 # Problem Definition
-
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
 
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Modern diffusion transformers spend the same transformer compute at every denoising step, even though early and late steps affect generated images differently. The problem is to reduce inference compute for transformer-based diffusion generation while preserving sample quality, conditioning fidelity, and diversity.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Diffusion transformers are expensive to serve because many denoising steps repeatedly process long token sequences. A successful solution makes high-quality image or video generation cheaper without requiring a fleet of separate specialist models.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system should generate samples with quality close to the full-compute reference while using materially fewer denoising FLOPs. It should keep the same task setting, conditioning inputs, and model scale constraints, and should not trade away diversity or fidelity for compute savings.
+
+---
+
+# Paper's Method
+
+## Key Contribution
+
+FlexiDiT converts a pre-trained diffusion transformer into one model that can run the same denoising process at multiple patch sizes. Larger patches produce shorter token sequences and cheaper transformer evaluations.
+
+## Approach
+
+The model adds flexible tokenization and de-tokenization so the same latent image can be processed with either the original small patch size or a larger patch size. For class-conditioned models, the paper fine-tunes shared transformer parameters and flexible embedding/de-embedding layers; for models where the original forward pass must be preserved, it freezes the original weights and trains patch-size-specific LoRA adapters and new input/output patch layers by distilling predictions from the original model.
+
+At inference time, the scheduler runs early denoising steps with the larger-patch weak mode and switches to the original-patch powerful mode for the later refinement steps. Conditional generation can also use the weaker mode as a guidance signal.
+
+## Main Claims
+
+- A single flexible DiT can match full-compute generation quality while saving over 40% of denoising FLOPs for class-conditioned and text-conditioned image generation.
+- The benefit is complementary to reducing the number of diffusion steps.
+- The same framework extends to video diffusion transformers, saving up to 75% denoising FLOPs with little quality loss.
+
+---
+
+# Evaluation
+
+## Metrics
+
+- **FID / distribution quality**: lower is better. The paper primarily reports FID for image generation.
+- **CLIP score / VQA score**: higher is better for text-conditioned image generation alignment.
+- **VBench score**: higher is better for text-conditioned video generation.
+- **Normalized denoising FLOPs**: lower is better and measures the compute constraint. The paper reports compute as a percentage of the full static model denoising FLOPs.
+- **Diversity metrics**: sample diversity should remain close to the full-compute reference rather than collapsing.
+
+This reproduction uses a small procedural class-conditioned image benchmark. It evaluates generated samples with a feature-space MMD quality proxy, spectral distance, sample diversity, and normalized denoising FLOPs. The metrics are method-agnostic and read only generated artifacts.
+
+## Baselines and Targets
+
+The main reference is full-compute static DiT inference. The paper's headline target is to preserve quality while reducing denoising FLOPs by more than 40% for image generation; the video setting reports up to 75% savings with little degradation.
+
+## Evaluation Protocol
+
+Generate a fixed number of samples for the benchmark labels, store generated images and metadata, then run `scripts/evaluate.sh`. The evaluator compares generated images against a held-out real sample set from the same task distribution and writes `scoring/scores.json`. Compute is reported from the method's metadata and must count denoising transformer work, not wall-clock time.
+
+---
+
+# Reproduction Log
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 20m | **GPU**: 0.1h
+- **Jobs**: 6 total (6 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-12 18:01] - none
+- Read the paper and identified the core FlexiDiT components.
+- Implemented initial scaled method, baseline, evaluation, scripts, and environment setup.
+- Prepared a GPU job to verify the method end-to-end and produce first scores.
+
+### [2026-06-12 18:11] - method_runs
+- GPU smoke job completed successfully.
+- Trained the scaled static DiT, converted/fine-tuned FlexiDiT, generated full and reduced compute samples, ran the static baseline, and wrote `scoring/scores.json`.
+- Reduced-compute quality is not yet strong enough for `core_claim`, so the next job scales training and adds teacher prediction alignment for the weak patch-size mode.
+
+### [2026-06-12 18:28] - method_runs
+- Longer teacher-alignment job completed successfully and improved the static DiT baseline.
+- The run did not reach `core_claim`: full-compute FlexiDiT drifted from the static model, and reduced-compute samples were still substantially worse.
+- Updated the method so patch-2 inference uses exact copied input/output layers while only the weak patch-4 path is adapted by teacher distillation.
+
+### [2026-06-12 18:39] - method_runs
+- Exact-powerful-path job completed and weak-path loss decreased steadily.
+- The run still did not reach `core_claim`; full-compute FlexiDiT and static baseline artifacts were not sampled under matched random trajectories.
+- Added deterministic sampling seeds and a direct patch-2 equivalence diagnostic for the next job.
+
+### [2026-06-12 18:47] - method_runs
+- Deterministic-sampling job completed and revealed `patch2_equivalence_max_abs=3.5379`, so full-compute FlexiDiT was not preserving the static path.
+- Fixed the preservation bug by copying the static model's learned patch-id embedding into FlexiDiT and freezing it during weak-path adaptation.
+- Increased weak-path adaptation epochs for the next core-claim retry.
+
+### [2026-06-12 18:56] - method_runs
+- Patch-id-preserved job completed with `patch2_equivalence_max_abs=0.0000`, so full-compute FlexiDiT now exactly preserves the static DiT path.
+- Reduced-compute quality improved substantially (`flexidit_62_compute` MMD 0.1484 vs static 0.0551), but the gap is still too large for a robust `core_claim`.
+- Updated the next run to train weak patch-4 on high-noise timesteps and evaluate an additional 72% compute point.
+
+### [2026-06-12 19:03] - core_claim_plus
+- High-noise weak-path training completed with exact full-compute preservation (`patch2_equivalence_max_abs=0.0000`).
+- Reproduced the core FlexiDiT claim on the scaled benchmark: one model preserves full-compute static DiT quality and generates coherent samples with lower denoising compute.
+- Evaluated multiple lower-compute settings: 72%, 62%, and 44% normalized FLOPs, with no diversity collapse and a monotonic quality-compute tradeoff.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: none**
+**Current: core_claim_plus**
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Completed at milestone `core_claim_plus`.
