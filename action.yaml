@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
-milestone: core_claim_plus
-notes: "Audit passed for the reset core_claim_plus milestone; run the current preservation-style FlexiDiT with weak-mode LoRA adapters and regenerate scores for the 100%, 73%, 64%, 59%, and 45% normalized-FLOP schedules."
+action: done
+milestone: secondary_claims
+notes: "Completed audit and LoRA verification. The scaled FlexiDiT environment reproduces the core quality/compute claim across 100%, 73%, 64%, 59%, and 45% normalized-FLOP schedules and the secondary weak-vs-powerful high-noise alignment diagnostic."

@@ -1,8 +1,13 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: secondary_claims**
 
 ## Progress Log
+
+### [2026-06-12 19:07] - secondary_claims
+- Reviewed completed GPU job `8893170b-387`; it exited successfully after training the static path for 24 epochs and the weak LoRA path for 48 epochs.
+- Regenerated `scoring/scores.json` for the current preservation-style LoRA schedules: 100%, 73%, 64%, 59%, and 45% normalized FLOPs.
+- Confirmed full-compute preservation with `patch2_equivalence_max_abs = 0.0`, strong quality retention down to 45% compute on the scaled benchmark, and high-noise weak/powerful alignment ratio of 14.305.
 
 ### [2026-06-12 19:02] - core_claim_plus
 - Audited the existing workspace. The artifact-driven evaluator is independent of `method/`, validation passes, and the previous preserved patch-path plus scheduler diagnostic runs support the reset `core_claim_plus` milestone.

@@ -7,7 +7,8 @@
 - Added method, baseline, and evaluation scripts. Evaluation reads saved image artifacts and metadata only.
 - Completed earlier GPU smoke and longer runs of the scaled method end-to-end.
 - Audit confirmed the previous preserved patch-path and scheduler diagnostic runs support the reset `core_claim_plus` milestone.
-- The current preservation-style implementation has been strengthened with weak-mode LoRA adapters to match the paper's Sec. 3.2 route more closely; a fresh job is queued to regenerate scores for that current code path.
+- The current preservation-style implementation has been strengthened with weak-mode LoRA adapters to match the paper's Sec. 3.2 route more closely.
+- GPU job `8893170b-387` regenerated the current LoRA scores successfully and supports `secondary_claims` in the scaled reproduction.
 
 ## Results
 
@@ -83,11 +84,25 @@ Secondary scheduler-rationale run:
 
 This supports `secondary_claims` in the scaled reproduction: the weak patch mode is substantially closer to the powerful patch mode on high-noise early denoising states than on low-noise late states, matching the paper's rationale for using cheaper early denoising.
 
+Current LoRA preservation run:
+
+- `static_dit_100_compute`: MMD 0.0650, spectral distance 0.1995, diversity 15.5337, normalized FLOPs 1.0
+- `flexidit_100_compute`: MMD 0.0650, spectral distance 0.1995, diversity 15.5260, normalized FLOPs 1.0
+- `flexidit_73_compute`: MMD 0.0690, spectral distance 0.1999, diversity 15.3208, normalized FLOPs 0.7266
+- `flexidit_64_compute`: MMD 0.0687, spectral distance 0.1990, diversity 15.0321, normalized FLOPs 0.6354
+- `flexidit_59_compute`: MMD 0.0672, spectral distance 0.1977, diversity 14.9071, normalized FLOPs 0.5898
+- `flexidit_45_compute`: MMD 0.0587, spectral distance 0.1891, diversity 14.2952, normalized FLOPs 0.4531
+- `patch2_equivalence_max_abs`: 0.0000
+- `weak_powerful_mse_high_noise`: 0.0225
+- `weak_powerful_mse_low_noise`: 0.3224
+- `low_to_high_mse_ratio`: 14.3052
+
+This restores `secondary_claims`: the current method preserves the full-compute static path exactly, keeps sample-distribution metrics close across four reduced-compute schedules, and reproduces the paper's scheduler rationale diagnostic.
+
 ## Remaining
 
-- Run the updated LoRA-based FlexiDiT job with 24 base epochs and 48 weak-adapter epochs, then inspect whether the 73%, 64%, 59%, and 45% compute settings preserve quality closely enough to restore `secondary_claims` or advance further.
 - Full-scale ImageNet DiT-XL/2, text-to-image, and video experiments from the paper are not reproduced, so milestones above `secondary_claims` remain open.
-- Future improvements can reduce the remaining MMD/spectral gap at 62% and 44% compute while respecting the fixed scaled benchmark constraints.
+- Future improvements can reduce residual stochastic variation in the scaled benchmark while respecting the fixed data, model, and normalized-FLOP constraints.
 
 ## Issues
 
@@ -102,6 +117,7 @@ This supports `secondary_claims` in the scaled reproduction: the weak patch mode
 - The secondary diagnostic job completed successfully and confirmed the expected high-noise/low-noise prediction-alignment pattern.
 - A code audit found the previous weak-path-only adaptation did not include the LoRA adapters used by the paper's preservation/distillation variant. The implementation now adds weak-mode LoRAs on self-attention and MLP projections and will be re-evaluated before claiming a milestone above `method_runs`.
 - Continuation audit found the evaluator and scripts are structurally sound, but `scoring/scores.json` is stale relative to the current LoRA method and `TARGETS.md`; the next submitted job regenerates those scores.
+- The LoRA verification job completed successfully and replaced the stale score schedule with the current 73/64/59/45 compute targets.
 
 ## Deviations from Paper
 
