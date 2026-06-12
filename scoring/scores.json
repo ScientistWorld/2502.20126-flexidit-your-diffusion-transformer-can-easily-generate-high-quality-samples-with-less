@@ -1,0 +1,32 @@
+{
+  "experiments": {
+    "synthetic_class_conditioned_generation": {
+      "results": {
+        "static_dit_100_compute": {
+          "mmd_quality": 0.10448575019836426,
+          "spectral_distance": 0.3108360469341278,
+          "sample_diversity": 18.889738082885742,
+          "normalized_flops": 1.0
+        },
+        "flexidit_100_compute": {
+          "mmd_quality": 0.21798276901245117,
+          "spectral_distance": 0.24035800993442535,
+          "sample_diversity": 15.199009895324707,
+          "normalized_flops": 1.0
+        },
+        "flexidit_62_compute": {
+          "mmd_quality": 0.39530372619628906,
+          "spectral_distance": 0.37615475058555603,
+          "sample_diversity": 20.889257431030273,
+          "normalized_flops": 0.625
+        },
+        "flexidit_44_compute": {
+          "mmd_quality": 0.50514817237854,
+          "spectral_distance": 0.540176272392273,
+          "sample_diversity": 28.55030059814453,
+          "normalized_flops": 0.4375
+        }
+      }
+    }
+  }
+}
