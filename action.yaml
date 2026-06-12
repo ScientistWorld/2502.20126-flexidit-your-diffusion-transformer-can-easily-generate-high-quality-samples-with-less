@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Core-claim retry with deterministic matched sampling and patch-2 equivalence diagnostic; evaluate whether weak patch-4 steps preserve quality at lower compute."
+notes: "Core-claim retry after fixing patch-id preservation; verify patch-2 equivalence, train weak patch-4 path longer, and evaluate lower-compute quality."

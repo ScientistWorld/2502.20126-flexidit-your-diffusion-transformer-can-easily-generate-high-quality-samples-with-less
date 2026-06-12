@@ -174,7 +174,7 @@ def copy_static_to_flex(static: FlexiDiT, flex: FlexiDiT) -> None:
     flex.class_embed.load_state_dict(static.class_embed.state_dict())
     with torch.no_grad():
         flex.pos_embed.copy_(static.pos_embed)
-        flex.patch_embed_id.weight.zero_()
+        flex.patch_embed_id.load_state_dict(static.patch_embed_id.state_dict())
         flex.powerful_patch_embed.load_state_dict(static.patch_embed.state_dict())
         flex.powerful_patch_out.load_state_dict(static.patch_out.state_dict())
         # Initialize weak underlying patch-4 weights from patch-2 static weights by bilinear projection.

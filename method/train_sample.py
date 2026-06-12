@@ -41,7 +41,7 @@ def train_model(model, loader, diffusion, cfg, device, epochs, lr, flex, teacher
         for p in teacher.parameters():
             p.requires_grad_(False)
         for name, p in model.named_parameters():
-            trainable = name.startswith("patch_embed.") or name.startswith("patch_out.") or name.startswith("patch_embed_id.")
+            trainable = name.startswith("patch_embed.") or name.startswith("patch_out.")
             p.requires_grad_(trainable)
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=1e-3)
     for epoch in range(epochs):

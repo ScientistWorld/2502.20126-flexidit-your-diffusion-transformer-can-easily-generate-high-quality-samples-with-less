@@ -36,6 +36,16 @@ Exact-powerful-path run with weak-path-only adaptation:
 
 The full-compute score should be much closer if the static and FlexiDiT patch-2 paths are sampled under identical trajectories. The next run fixes deterministic sampling across baseline and method artifacts and logs a direct patch-2 equivalence check.
 
+Deterministic-sampling diagnostic run:
+
+- `patch2_equivalence_max_abs`: 3.5379
+- `static_dit_100_compute`: MMD 0.0502, spectral distance 0.1788, normalized FLOPs 1.0
+- `flexidit_100_compute`: MMD 0.7124, spectral distance 0.1627, normalized FLOPs 1.0
+- `flexidit_62_compute`: MMD 0.6515, spectral distance 0.1973, normalized FLOPs 0.625
+- `flexidit_44_compute`: MMD 0.4880, spectral distance 0.2813, normalized FLOPs 0.4375
+
+This identified a real preservation bug: the static model's learned patch-id embedding was not copied into FlexiDiT, and the shared patch-id table was trainable during weak-path adaptation. The implementation now copies the static patch-id embedding and freezes it, so patch-2 inference should remain identical.
+
 ## Remaining
 
 - Run another GPU job with exact powerful-path preservation and weak-path teacher distillation.
@@ -49,6 +59,7 @@ The full-compute score should be much closer if the static and FlexiDiT patch-2 
 - The first smoke configuration intentionally under-trained the model; it was used only to validate the end-to-end pipeline.
 - The first longer run improved the static baseline but showed that the initial projected shared embedding path did not preserve full-compute FlexiDiT quality well enough. The next run uses patch-specific input/output layers for exact powerful-mode preservation.
 - The exact-powerful-path job still showed a large full-compute score gap, likely because baseline and method artifacts were generated from independent random diffusion trajectories. Sampling is now seeded consistently before each artifact generation.
+- The deterministic-sampling job showed the stronger root cause: patch-id embeddings were not preserved. This is fixed by copying and freezing `patch_embed_id` from the static model.
 
 ## Deviations from Paper
 

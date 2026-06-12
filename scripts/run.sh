@@ -16,7 +16,7 @@ cd /home/user
 export TRAIN_SAMPLES=4096
 export SAMPLE_COUNT=512
 export BASE_EPOCHS=24
-export FLEX_EPOCHS=20
+export FLEX_EPOCHS=36
 export BATCH_SIZE=128
 
 bash scripts/reproduce.sh

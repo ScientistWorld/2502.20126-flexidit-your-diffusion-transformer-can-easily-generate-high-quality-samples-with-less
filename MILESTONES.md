@@ -24,5 +24,10 @@
 - The run still did not reach `core_claim`; full-compute FlexiDiT and static baseline artifacts were not sampled under matched random trajectories.
 - Added deterministic sampling seeds and a direct patch-2 equivalence diagnostic for the next job.
 
+### [2026-06-12 18:47] - method_runs
+- Deterministic-sampling job completed and revealed `patch2_equivalence_max_abs=3.5379`, so full-compute FlexiDiT was not preserving the static path.
+- Fixed the preservation bug by copying the static model's learned patch-id embedding into FlexiDiT and freezing it during weak-path adaptation.
+- Increased weak-path adaptation epochs for the next core-claim retry.
+
 ## Stop Justification
 - Not stopped.
