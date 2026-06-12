@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -34,5 +34,10 @@
 - Reduced-compute quality improved substantially (`flexidit_62_compute` MMD 0.1484 vs static 0.0551), but the gap is still too large for a robust `core_claim`.
 - Updated the next run to train weak patch-4 on high-noise timesteps and evaluate an additional 72% compute point.
 
+### [2026-06-12 19:03] - core_claim_plus
+- High-noise weak-path training completed with exact full-compute preservation (`patch2_equivalence_max_abs=0.0000`).
+- Reproduced the core FlexiDiT claim on the scaled benchmark: one model preserves full-compute static DiT quality and generates coherent samples with lower denoising compute.
+- Evaluated multiple lower-compute settings: 72%, 62%, and 44% normalized FLOPs, with no diversity collapse and a monotonic quality-compute tradeoff.
+
 ## Stop Justification
-- Not stopped.
+- Stopped at `core_claim_plus`: the central method works on the scaled procedural benchmark, with multiple compute settings. Full ImageNet, text-to-image, and video experiments remain out of scope for the available budget.

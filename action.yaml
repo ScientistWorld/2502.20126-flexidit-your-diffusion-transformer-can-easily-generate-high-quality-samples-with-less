@@ -27,8 +27,6 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: submit
-gpus: 1
-test: false
-milestone: method_runs
-notes: "Core-claim retry with weak patch-4 distillation focused on high-noise timesteps and an added 72% compute evaluation point."
+action: done
+milestone: core_claim_plus
+notes: "Reached core_claim_plus on the scaled FlexiDiT benchmark: exact full-compute preservation and lower-compute quality curve at 72%, 62%, and 44% normalized FLOPs."

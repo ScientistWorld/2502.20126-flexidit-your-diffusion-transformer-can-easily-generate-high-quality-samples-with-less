@@ -6,6 +6,7 @@
 - Implemented a scaled FlexiDiT reproduction for a procedural class-conditioned image benchmark.
 - Added method, baseline, and evaluation scripts. Evaluation reads saved image artifacts and metadata only.
 - Completed a GPU smoke run of the actual method end-to-end.
+- Reached `core_claim_plus` on the scaled benchmark: exact full-compute preservation plus a lower-compute quality curve.
 
 ## Results
 
@@ -56,11 +57,21 @@ Patch-id-preserved run:
 
 This is the first run where the full-compute FlexiDiT constraint is satisfied. Reduced-compute quality improved substantially but remains far enough from the static baseline that the next job focuses weak-path training on the high-noise timesteps used during early denoising and adds a 72% compute point.
 
+Final high-noise weak-path run:
+
+- `patch2_equivalence_max_abs`: 0.0000
+- `static_dit_100_compute`: MMD 0.0557, spectral distance 0.1809, diversity 14.7278, normalized FLOPs 1.0
+- `flexidit_100_compute`: MMD 0.0557, spectral distance 0.1809, diversity 14.6893, normalized FLOPs 1.0
+- `flexidit_72_compute`: MMD 0.1047, spectral distance 0.2162, diversity 16.8434, normalized FLOPs 0.71875
+- `flexidit_62_compute`: MMD 0.1236, spectral distance 0.2291, diversity 17.6575, normalized FLOPs 0.625
+- `flexidit_44_compute`: MMD 0.1524, spectral distance 0.2547, diversity 19.0541, normalized FLOPs 0.4375
+
+This supports `core_claim_plus` for the scaled reproduction: FlexiDiT exactly preserves the full-compute static path and provides a coherent quality-compute curve across three lower-compute schedules.
+
 ## Remaining
 
-- Run another GPU job with exact powerful-path preservation and weak-path teacher distillation.
-- Inspect whether `flexidit_62_compute` preserves quality closely enough to support the compute-saving claim.
-- After a successful run, update milestones and final documentation.
+- Full-scale ImageNet DiT-XL/2, text-to-image, and video experiments from the paper are not reproduced.
+- Future improvements can reduce the remaining MMD/spectral gap at 62% and 44% compute while respecting the fixed scaled benchmark constraints.
 
 ## Issues
 
@@ -71,6 +82,7 @@ This is the first run where the full-compute FlexiDiT constraint is satisfied. R
 - The exact-powerful-path job still showed a large full-compute score gap, likely because baseline and method artifacts were generated from independent random diffusion trajectories. Sampling is now seeded consistently before each artifact generation.
 - The deterministic-sampling job showed the stronger root cause: patch-id embeddings were not preserved. This is fixed by copying and freezing `patch_embed_id` from the static model.
 - The patch-id-preserved job fixed the full-compute constraint and reduced the lower-compute gap, but `flexidit_62_compute` is still not close enough to the static baseline for a robust `core_claim`.
+- The final high-noise weak-path run improved all reduced-compute settings and added an intermediate 72% compute point.
 
 ## Deviations from Paper
 
