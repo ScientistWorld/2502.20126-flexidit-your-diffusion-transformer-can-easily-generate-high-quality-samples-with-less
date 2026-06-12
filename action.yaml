@@ -1,2 +1,3 @@
 action: done
+milestone: secondary_claims
 notes: "Packaging audit passed: no external artifacts are required; procedural data and regenerated checkpoints line up with download.sh."
