@@ -60,6 +60,7 @@ def generate_artifacts(model, diffusion, cfg, out_dir, device, sample_count):
     model.eval()
     runs = {}
     for name, weak_steps in [("flexidit_100_compute", 0), ("flexidit_62_compute", cfg.timesteps // 2), ("flexidit_44_compute", int(cfg.timesteps * 0.75))]:
+        torch.manual_seed(4242)
         imgs = diffusion.sample(model, labels, weak_steps, cfg.patch_weak, cfg.patch_powerful).cpu()
         path = out / f"{name}.pt"
         torch.save({"images": imgs, "labels": labels.cpu()}, path)
@@ -99,6 +100,12 @@ def main():
     flex = FlexiDiT(cfg, flex=True).to(device)
     copy_static_to_flex(static, flex)
     flex_hist = train_model(flex, loader, diffusion, cfg, device, args.flex_epochs, args.lr, flex=True, teacher=static)
+    with torch.no_grad():
+        diag_x, diag_y = next(iter(loader))
+        diag_x, diag_y = diag_x[:8].to(device), diag_y[:8].to(device)
+        diag_t = torch.arange(8, device=device) % cfg.timesteps
+        p2_gap = (static(diag_x, diag_t, diag_y, cfg.patch_powerful) - flex(diag_x, diag_t, diag_y, cfg.patch_powerful)).abs().max().item()
+        print(f"patch2_equivalence_max_abs={p2_gap:.8f}", flush=True)
     torch.save(flex.state_dict(), out / "flexidit.pt")
     generate_artifacts(flex, diffusion, cfg, out / "outputs", device, args.sample_count)
     with open(out / "train_history.json", "w", encoding="utf-8") as f:

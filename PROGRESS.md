@@ -27,6 +27,15 @@ Longer teacher-alignment run on 512 generated samples:
 
 This run is still `method_runs`, not `core_claim`: full-compute FlexiDiT did not preserve the static DiT distribution closely enough, and reduced-compute sampling remains too degraded.
 
+Exact-powerful-path run with weak-path-only adaptation:
+
+- `static_dit_100_compute`: MMD 0.0551, spectral distance 0.1825, normalized FLOPs 1.0
+- `flexidit_100_compute`: MMD 0.6696, spectral distance 0.1596, normalized FLOPs 1.0
+- `flexidit_62_compute`: MMD 0.6296, spectral distance 0.1915, normalized FLOPs 0.625
+- `flexidit_44_compute`: MMD 0.4942, spectral distance 0.2724, normalized FLOPs 0.4375
+
+The full-compute score should be much closer if the static and FlexiDiT patch-2 paths are sampled under identical trajectories. The next run fixes deterministic sampling across baseline and method artifacts and logs a direct patch-2 equivalence check.
+
 ## Remaining
 
 - Run another GPU job with exact powerful-path preservation and weak-path teacher distillation.
@@ -39,6 +48,7 @@ This run is still `method_runs`, not `core_claim`: full-compute FlexiDiT did not
 - The full ImageNet/DiT-XL and T2I/video experiments are too large for the first core-claim job, so the implementation uses a scaled procedural benchmark.
 - The first smoke configuration intentionally under-trained the model; it was used only to validate the end-to-end pipeline.
 - The first longer run improved the static baseline but showed that the initial projected shared embedding path did not preserve full-compute FlexiDiT quality well enough. The next run uses patch-specific input/output layers for exact powerful-mode preservation.
+- The exact-powerful-path job still showed a large full-compute score gap, likely because baseline and method artifacts were generated from independent random diffusion trajectories. Sampling is now seeded consistently before each artifact generation.
 
 ## Deviations from Paper
 

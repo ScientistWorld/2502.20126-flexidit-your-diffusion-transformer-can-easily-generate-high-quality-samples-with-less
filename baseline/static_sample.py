@@ -23,6 +23,7 @@ def main():
     real, labels = make_dataset(args.sample_count, BlobConfig(), seed=9102)
     labels = labels.to(device)
     with torch.no_grad():
+        torch.manual_seed(4242)
         imgs = diffusion.sample(model, labels, 0, cfg.patch_powerful, cfg.patch_powerful).cpu()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

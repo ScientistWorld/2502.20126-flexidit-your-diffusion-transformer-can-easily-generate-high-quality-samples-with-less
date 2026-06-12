@@ -19,5 +19,10 @@
 - The run did not reach `core_claim`: full-compute FlexiDiT drifted from the static model, and reduced-compute samples were still substantially worse.
 - Updated the method so patch-2 inference uses exact copied input/output layers while only the weak patch-4 path is adapted by teacher distillation.
 
+### [2026-06-12 18:39] - method_runs
+- Exact-powerful-path job completed and weak-path loss decreased steadily.
+- The run still did not reach `core_claim`; full-compute FlexiDiT and static baseline artifacts were not sampled under matched random trajectories.
+- Added deterministic sampling seeds and a direct patch-2 equivalence diagnostic for the next job.
+
 ## Stop Justification
 - Not stopped.
