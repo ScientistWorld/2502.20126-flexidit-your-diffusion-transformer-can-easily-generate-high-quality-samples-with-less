@@ -65,6 +65,8 @@ At inference time, the scheduler runs early denoising steps with the larger-patc
 
 This reproduction uses a small procedural class-conditioned image benchmark. It evaluates generated samples with a feature-space MMD quality proxy, spectral distance, sample diversity, and normalized denoising FLOPs. The metrics are method-agnostic and read only generated artifacts.
 
+It also records a secondary saved-artifact diagnostic comparing disagreement between the full-compute and lower-compute modes on high-noise versus low-noise denoising inputs. This tests whether the compute-saving schedule is aligned with the temporal structure of the denoising process.
+
 ## Baselines and Targets
 
 The main reference is full-compute static DiT inference. The paper's headline target is to preserve quality while reducing denoising FLOPs by more than 40% for image generation; the video setting reports up to 75% savings with little degradation.
@@ -122,12 +124,32 @@ Generate a fixed number of samples for the benchmark labels, store generated ima
 
 </details>
 
+### Iteration 2: gpt-5.5
+- **Milestone**: `secondary_claims` | **Status**: done
+- **Working time**: 4m | **GPU**: 0.0h
+- **Jobs**: 7 total (7 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-12 00:00] - core_claim_plus
+- Implemented the paper's FlexiDiT computation in a scaled class-conditioned diffusion setting: flexible patch-size tokenization/de-tokenization, patch-size embeddings, exact powerful-mode preservation, and weak-then-powerful denoising schedules.
+- Ran the reproduction job and produced `scoring/scores.json` showing exact full-compute preservation plus a coherent quality/compute curve at 72%, 62%, and 44% normalized FLOPs.
+- Verified the environment with `python validate.py --compare`.
+
+### [2026-06-12 19:00] - secondary_claims
+- Added and ran a saved-artifact diagnostic for the paper's scheduler rationale.
+- Verified `patch2_equivalence_max_abs = 0.0`, preserving full-compute inference exactly.
+- Measured weak-vs-powerful prediction disagreement: high-noise MSE 0.0570, low-noise MSE 0.3340, ratio 5.862, supporting that weak predictions are closer to powerful predictions during early high-noise denoising.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: secondary_claims**
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `secondary_claims`.
