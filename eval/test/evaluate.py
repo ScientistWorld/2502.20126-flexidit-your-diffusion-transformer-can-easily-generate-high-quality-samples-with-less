@@ -126,8 +126,9 @@ def evaluate_diagnostics(metadata_path: str, required_methods: set[str] | None =
     if not diagnostics_path.exists():
         return {}
     diag = json.loads(diagnostics_path.read_text(encoding="utf-8"))
-    if isinstance(diag.get("slices"), dict) and SLICE_NAME in diag["slices"]:
-        diag = diag["slices"][SLICE_NAME]
+    if not isinstance(diag.get("slices"), dict) or SLICE_NAME not in diag["slices"]:
+        return {}
+    diag = diag["slices"][SLICE_NAME]
     keys = [
         "patch2_equivalence_max_abs",
         "weak_powerful_mse_high_noise",

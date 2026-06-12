@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Reached secondary_claims: current scores show exact full-compute preservation (patch2_equivalence_max_abs=0.0), reduced-compute schedules at 73/64/59/45% FLOPs with comparable MMD/spectral quality, and high-noise alignment ratio 14.305. Train/test split scores contain 34 finite values per slice; diagnostic alignment is aggregate and identical across slices."
+notes: "Reached secondary_claims: paper-level scores show exact full-compute preservation (patch2_equivalence_max_abs=0.0), reduced-compute schedules at 73/64/59/45% FLOPs with comparable MMD/spectral quality, and high-noise alignment ratio 14.305. Train/test split scores contain 30 finite generation metric values per slice; aggregate diagnostic alignment remains in scores.json only because it has no held-out split."
