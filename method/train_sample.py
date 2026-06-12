@@ -10,7 +10,7 @@ from data.procedural import BlobConfig, make_dataset
 from method.flexidit import DiffusionConfig, FlexiDiT, GaussianDiffusion, copy_static_to_flex
 
 
-def train_epoch(model, loader, diffusion, opt, cfg, device, flex: bool):
+def train_epoch(model, loader, diffusion, opt, cfg, device, flex: bool, teacher=None):
     model.train()
     total = 0.0
     for x0, labels in loader:
@@ -21,6 +21,10 @@ def train_epoch(model, loader, diffusion, opt, cfg, device, flex: bool):
         patch = cfg.patch_weak if flex and torch.rand(()) < 0.5 else cfg.patch_powerful
         pred = model(xt, t, labels, patch)
         loss = F.mse_loss(pred, noise)
+        if teacher is not None and patch == cfg.patch_weak:
+            with torch.no_grad():
+                teacher_pred = teacher(xt, t, labels, cfg.patch_powerful)
+            loss = loss + 0.5 * F.mse_loss(pred, teacher_pred)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -29,11 +33,15 @@ def train_epoch(model, loader, diffusion, opt, cfg, device, flex: bool):
     return total / len(loader.dataset)
 
 
-def train_model(model, loader, diffusion, cfg, device, epochs, lr, flex):
+def train_model(model, loader, diffusion, cfg, device, epochs, lr, flex, teacher=None):
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-3)
     history = []
+    if teacher is not None:
+        teacher.eval()
+        for p in teacher.parameters():
+            p.requires_grad_(False)
     for epoch in range(epochs):
-        loss = train_epoch(model, loader, diffusion, opt, cfg, device, flex)
+        loss = train_epoch(model, loader, diffusion, opt, cfg, device, flex, teacher)
         history.append(loss)
         print(f"epoch={epoch+1} flex={flex} loss={loss:.5f}", flush=True)
     return history
@@ -86,7 +94,7 @@ def main():
 
     flex = FlexiDiT(cfg, flex=True).to(device)
     copy_static_to_flex(static, flex)
-    flex_hist = train_model(flex, loader, diffusion, cfg, device, args.flex_epochs, args.lr, flex=True)
+    flex_hist = train_model(flex, loader, diffusion, cfg, device, args.flex_epochs, args.lr, flex=True, teacher=static)
     torch.save(flex.state_dict(), out / "flexidit.pt")
     generate_artifacts(flex, diffusion, cfg, out / "outputs", device, args.sample_count)
     with open(out / "train_history.json", "w", encoding="utf-8") as f:

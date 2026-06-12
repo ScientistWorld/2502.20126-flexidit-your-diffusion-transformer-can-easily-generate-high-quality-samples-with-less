@@ -45,10 +45,10 @@ def diversity(images: torch.Tensor) -> float:
 def evaluate_outputs(metadata_path: str) -> dict:
     metadata_path = Path(metadata_path)
     meta = json.loads(metadata_path.read_text())
-    real = torch.load(meta["real_path"], map_location="cpu")["images"]
+    real = torch.load(meta["real_path"], map_location="cpu", weights_only=True)["images"]
     results = {}
     for name, run in meta["runs"].items():
-        fake = torch.load(run["path"], map_location="cpu")["images"]
+        fake = torch.load(run["path"], map_location="cpu", weights_only=True)["images"]
         results[name] = {
             "mmd_quality": polynomial_mmd(real, fake),
             "spectral_distance": spectral_distance(real, fake),

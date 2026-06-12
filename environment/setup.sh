@@ -16,4 +16,4 @@
 
 set -e
 
-uv pip install --system torch==2.4.1
+uv pip install --system torch==2.4.1 numpy==1.26.4

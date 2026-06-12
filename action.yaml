@@ -29,6 +29,6 @@
 
 action: submit
 gpus: 1
-test: true
-milestone: none
-notes: "GPU smoke job: train the scaled FlexiDiT pipeline, generate reduced-compute samples, run baseline and evaluator."
+test: false
+milestone: method_runs
+notes: "Longer core-claim attempt: train scaled FlexiDiT with teacher alignment, generate 512 samples, and evaluate compute-quality tradeoff."

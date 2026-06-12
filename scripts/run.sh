@@ -13,10 +13,10 @@ set -euo pipefail
 
 cd /home/user
 
-export TRAIN_SAMPLES=512
-export SAMPLE_COUNT=64
-export BASE_EPOCHS=2
-export FLEX_EPOCHS=1
-export BATCH_SIZE=64
+export TRAIN_SAMPLES=4096
+export SAMPLE_COUNT=512
+export BASE_EPOCHS=18
+export FLEX_EPOCHS=12
+export BATCH_SIZE=128
 
 bash scripts/reproduce.sh

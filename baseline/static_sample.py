@@ -17,7 +17,7 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     cfg = DiffusionConfig()
     model = FlexiDiT(cfg, flex=False).to(device)
-    model.load_state_dict(torch.load(args.checkpoint, map_location=device))
+    model.load_state_dict(torch.load(args.checkpoint, map_location=device, weights_only=True))
     model.eval()
     diffusion = GaussianDiffusion(cfg.timesteps, device)
     real, labels = make_dataset(args.sample_count, BlobConfig(), seed=9102)

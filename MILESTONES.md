@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -8,6 +8,11 @@
 - Read the paper and identified the core FlexiDiT components.
 - Implemented initial scaled method, baseline, evaluation, scripts, and environment setup.
 - Prepared a GPU job to verify the method end-to-end and produce first scores.
+
+### [2026-06-12 18:11] - method_runs
+- GPU smoke job completed successfully.
+- Trained the scaled static DiT, converted/fine-tuned FlexiDiT, generated full and reduced compute samples, ran the static baseline, and wrote `scoring/scores.json`.
+- Reduced-compute quality is not yet strong enough for `core_claim`, so the next job scales training and adds teacher prediction alignment for the weak patch-size mode.
 
 ## Stop Justification
 - Not stopped.
