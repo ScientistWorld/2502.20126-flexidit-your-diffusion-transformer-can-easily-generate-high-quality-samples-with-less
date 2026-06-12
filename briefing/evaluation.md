@@ -10,6 +10,8 @@
 
 This reproduction uses a small procedural class-conditioned image benchmark. It evaluates generated samples with a feature-space MMD quality proxy, spectral distance, sample diversity, and normalized denoising FLOPs. The metrics are method-agnostic and read only generated artifacts.
 
+It also records a secondary saved-artifact diagnostic comparing disagreement between the full-compute and lower-compute modes on high-noise versus low-noise denoising inputs. This tests whether the compute-saving schedule is aligned with the temporal structure of the denoising process.
+
 ## Baselines and Targets
 
 The main reference is full-compute static DiT inference. The paper's headline target is to preserve quality while reducing denoising FLOPs by more than 40% for image generation; the video setting reports up to 75% savings with little degradation.

@@ -81,6 +81,37 @@ def generate_artifacts(model, diffusion, cfg, out_dir, device, sample_count):
         json.dump({"runs": runs, "real_path": str(out / "real.pt"), "cfg": cfg.__dict__}, f, indent=2)
 
 
+@torch.no_grad()
+def write_alignment_diagnostics(static, flex, diffusion, cfg, out_dir, device):
+    out = Path(out_dir)
+    x0, labels = make_dataset(256, BlobConfig(), seed=7123)
+    x0, labels = x0.to(device), labels.to(device)
+
+    def patch_gap(t_start: int, t_stop: int, seed: int) -> float:
+        gen = torch.Generator(device=device).manual_seed(seed)
+        t = torch.randint(t_start, t_stop, (x0.shape[0],), device=device, generator=gen)
+        noise = torch.randn(x0.shape, device=device, generator=gen)
+        xt = diffusion.q_sample(x0, t, noise)
+        weak = flex(xt, t, labels, cfg.patch_weak)
+        powerful = flex(xt, t, labels, cfg.patch_powerful)
+        return float(F.mse_loss(weak, powerful).item())
+
+    high_noise_mse = patch_gap(cfg.timesteps * 3 // 4, cfg.timesteps, 813)
+    low_noise_mse = patch_gap(0, cfg.timesteps // 4, 814)
+
+    diag_t = torch.arange(16, device=device) % cfg.timesteps
+    diag_x, diag_y = x0[:16], labels[:16]
+    p2_gap = (static(diag_x, diag_t, diag_y, cfg.patch_powerful) - flex(diag_x, diag_t, diag_y, cfg.patch_powerful)).abs().max().item()
+    payload = {
+        "patch2_equivalence_max_abs": float(p2_gap),
+        "weak_powerful_mse_high_noise": high_noise_mse,
+        "weak_powerful_mse_low_noise": low_noise_mse,
+        "low_to_high_mse_ratio": float(low_noise_mse / max(high_noise_mse, 1e-12)),
+    }
+    (out / "diagnostics.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return payload
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default="checkpoints/flexidit_small")
@@ -109,14 +140,17 @@ def main():
     flex = FlexiDiT(cfg, flex=True).to(device)
     copy_static_to_flex(static, flex)
     flex_hist = train_model(flex, loader, diffusion, cfg, device, args.flex_epochs, args.lr, flex=True, teacher=static)
-    with torch.no_grad():
-        diag_x, diag_y = next(iter(loader))
-        diag_x, diag_y = diag_x[:8].to(device), diag_y[:8].to(device)
-        diag_t = torch.arange(8, device=device) % cfg.timesteps
-        p2_gap = (static(diag_x, diag_t, diag_y, cfg.patch_powerful) - flex(diag_x, diag_t, diag_y, cfg.patch_powerful)).abs().max().item()
-        print(f"patch2_equivalence_max_abs={p2_gap:.8f}", flush=True)
     torch.save(flex.state_dict(), out / "flexidit.pt")
     generate_artifacts(flex, diffusion, cfg, out / "outputs", device, args.sample_count)
+    diagnostics = write_alignment_diagnostics(static, flex, diffusion, cfg, out / "outputs", device)
+    print(f"patch2_equivalence_max_abs={diagnostics['patch2_equivalence_max_abs']:.8f}", flush=True)
+    print(
+        "weak_powerful_alignment "
+        f"high_noise_mse={diagnostics['weak_powerful_mse_high_noise']:.8f} "
+        f"low_noise_mse={diagnostics['weak_powerful_mse_low_noise']:.8f} "
+        f"ratio={diagnostics['low_to_high_mse_ratio']:.3f}",
+        flush=True,
+    )
     with open(out / "train_history.json", "w", encoding="utf-8") as f:
         json.dump({"static_loss": static_hist, "flex_loss": flex_hist}, f, indent=2)
 

@@ -2,7 +2,7 @@
   "experiments": {
     "class_conditioned_imagenet": {
       "description": "Class-conditioned ImageNet generation with DiT-XL/2 at 256x256 using denoising FLOP reductions.",
-      "weight": 0.35,
+      "weight": 0.30,
       "primary_metric": "fid",
       "metrics": {
         "fid": {"higher_is_better": false, "coefficient": -1.0},
@@ -16,7 +16,7 @@
     },
     "text_to_image_coco": {
       "description": "Text-to-image COCO caption generation at fixed guidance scale.",
-      "weight": 0.35,
+      "weight": 0.30,
       "primary_metric": "fid",
       "metrics": {
         "fid": {"higher_is_better": false, "coefficient": -1.0},
@@ -47,6 +47,26 @@
         "flexidit_72_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.71875},
         "flexidit_62_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.625},
         "flexidit_44_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.4375}
+      }
+    },
+    "weak_powerful_prediction_alignment": {
+      "description": "Scaled diagnostic for the FlexiDiT scheduler rationale: weak patch-4 predictions should be closer to powerful patch-2 predictions at high-noise early denoising steps than at low-noise late steps.",
+      "weight": 0.10,
+      "primary_metric": "low_to_high_mse_ratio",
+      "metrics": {
+        "patch2_equivalence_max_abs": {"higher_is_better": false, "coefficient": -1.0},
+        "weak_powerful_mse_high_noise": {"higher_is_better": false, "coefficient": -0.5},
+        "weak_powerful_mse_low_noise": {"higher_is_better": false, "coefficient": -0.2},
+        "low_to_high_mse_ratio": {"higher_is_better": true, "coefficient": 0.8}
+      },
+      "results": {
+        "flexidit_alignment": {
+          "type": "proposed",
+          "patch2_equivalence_max_abs": 0.0,
+          "weak_powerful_mse_high_noise": 0.0,
+          "weak_powerful_mse_low_noise": 0.0,
+          "low_to_high_mse_ratio": 1.0
+        }
       }
     }
   }

@@ -10,3 +10,11 @@ Tests whether a class-conditioned diffusion generator maintains sample distribut
 - **Compute targets**: `flexidit_72_compute`, `flexidit_62_compute`, and `flexidit_44_compute` trace the quality-compute curve.
 - **Diversity guardrail**: `sample_diversity` (higher is better)
 - **How to run**: `bash scripts/reproduce.sh`, or evaluate existing artifacts with `bash scripts/evaluate.sh <metadata.json> ...`
+
+## Secondary: weak_powerful_prediction_alignment
+
+Checks the denoising-schedule rationale behind the benchmark: the lower-compute mode should be closer to the full-compute mode on early high-noise denoising inputs than on late low-noise inputs.
+
+- **Metric**: `low_to_high_mse_ratio` (higher is better; values above 1 mean late-step disagreement is larger than early-step disagreement)
+- **Constraint metric**: `patch2_equivalence_max_abs` (lower is better; full-compute mode should remain exactly preserved)
+- **Supporting metrics**: `weak_powerful_mse_high_noise` and `weak_powerful_mse_low_noise`

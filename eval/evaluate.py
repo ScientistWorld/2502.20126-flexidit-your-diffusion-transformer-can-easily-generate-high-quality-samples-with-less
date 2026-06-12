@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-from eval.metrics import evaluate_outputs
+from eval.metrics import evaluate_diagnostics, evaluate_outputs
 
 
 def main():
@@ -14,9 +14,14 @@ def main():
     scores_path = Path(args.scores)
     scores_path.parent.mkdir(parents=True, exist_ok=True)
     results = {}
+    diagnostics = {}
     for metadata in args.metadata:
         results.update(evaluate_outputs(metadata))
-    payload = {"experiments": {args.experiment: {"results": results}}}
+        diagnostics.update(evaluate_diagnostics(metadata))
+    experiments = {args.experiment: {"results": results}}
+    if diagnostics:
+        experiments["weak_powerful_prediction_alignment"] = {"results": diagnostics}
+    payload = {"experiments": experiments}
     scores_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(payload, indent=2))
 

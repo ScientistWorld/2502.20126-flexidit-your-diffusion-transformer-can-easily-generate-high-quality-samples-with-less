@@ -56,3 +56,17 @@ def evaluate_outputs(metadata_path: str) -> dict:
             "normalized_flops": float(run["normalized_flops"]),
         }
     return results
+
+
+def evaluate_diagnostics(metadata_path: str) -> dict:
+    diagnostics_path = Path(metadata_path).with_name("diagnostics.json")
+    if not diagnostics_path.exists():
+        return {}
+    diag = json.loads(diagnostics_path.read_text())
+    keys = [
+        "patch2_equivalence_max_abs",
+        "weak_powerful_mse_high_noise",
+        "weak_powerful_mse_low_noise",
+        "low_to_high_mse_ratio",
+    ]
+    return {"flexidit_alignment": {key: float(diag[key]) for key in keys if key in diag}}
