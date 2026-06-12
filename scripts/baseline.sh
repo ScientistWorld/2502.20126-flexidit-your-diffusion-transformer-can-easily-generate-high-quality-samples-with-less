@@ -13,8 +13,11 @@
 # Usage:
 #   bash scripts/baseline.sh <name>
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run baseline
+python -m baseline.static_sample \
+  --checkpoint checkpoints/flexidit_small/static_p2.pt \
+  --out checkpoints/static_baseline/outputs \
+  --sample-count "${SAMPLE_COUNT:-512}"

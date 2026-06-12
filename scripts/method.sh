@@ -6,9 +6,19 @@
 # Usage:
 #   bash scripts/method.sh
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+python -m method.train_sample \
+  --out checkpoints/flexidit_small \
+  --train-samples "${TRAIN_SAMPLES:-4096}" \
+  --sample-count "${SAMPLE_COUNT:-512}" \
+  --base-epochs "${BASE_EPOCHS:-14}" \
+  --flex-epochs "${FLEX_EPOCHS:-8}" \
+  --batch-size "${BATCH_SIZE:-128}"
+
+bash scripts/baseline.sh static_dit
+bash scripts/evaluate.sh \
+  checkpoints/static_baseline/outputs/metadata.json \
+  checkpoints/flexidit_small/outputs/metadata.json

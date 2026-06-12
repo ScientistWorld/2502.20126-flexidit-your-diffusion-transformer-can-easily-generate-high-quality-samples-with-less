@@ -27,8 +27,8 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: done
-gpus: 0
-test: false
+action: submit
+gpus: 1
+test: true
 milestone: none
-notes: "Drafted FlexiDiT briefing and scoring documentation plus paper-reported reference metrics. No job submitted."
+notes: "GPU smoke job: train the scaled FlexiDiT pipeline, generate reduced-compute samples, run baseline and evaluator."

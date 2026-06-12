@@ -1,79 +1,51 @@
 {
   "experiments": {
-    "t2i_quality_at_reduced_compute": {
-      "description": "Text-to-image headline automatic metrics from Figure 7 middle: quality and alignment at reduced denoising FLOPs.",
+    "class_conditioned_imagenet": {
+      "description": "Class-conditioned ImageNet generation with DiT-XL/2 at 256x256 using denoising FLOP reductions.",
       "weight": 0.35,
-      "primary_metric": "flops_percent",
+      "primary_metric": "fid",
       "metrics": {
-        "flops_percent": {"higher_is_better": false, "coefficient": -1.0},
-        "fid": {"higher_is_better": false, "coefficient": -0.7},
+        "fid": {"higher_is_better": false, "coefficient": -1.0},
+        "normalized_flops": {"higher_is_better": false, "coefficient": -0.7}
+      },
+      "results": {
+        "static_dit_100_compute": {"type": "baseline", "fid": 2.27, "normalized_flops": 1.0},
+        "flexidit_100_compute": {"type": "proposed", "fid": 2.25, "normalized_flops": 1.0},
+        "flexidit_approx_60_compute": {"type": "proposed", "fid": 2.64, "normalized_flops": 0.60}
+      }
+    },
+    "text_to_image_coco": {
+      "description": "Text-to-image COCO caption generation at fixed guidance scale.",
+      "weight": 0.35,
+      "primary_metric": "fid",
+      "metrics": {
+        "fid": {"higher_is_better": false, "coefficient": -1.0},
         "clip_score": {"higher_is_better": true, "coefficient": 0.4},
-        "vqa_score": {"higher_is_better": true, "coefficient": 0.4}
+        "vqa_score": {"higher_is_better": true, "coefficient": 0.4},
+        "normalized_flops": {"higher_is_better": false, "coefficient": -0.7}
       },
       "results": {
-        "t2i_transformer_full": {"type": "baseline", "flops_percent": 100.0, "fid": 14.75, "clip_score": 25.60, "vqa_score": 63.29},
-        "t2i_transformer_reduced": {"type": "proposed", "flops_percent": 57.7, "fid": 14.71, "clip_score": 25.58, "vqa_score": 63.26},
-        "emu_full": {"type": "baseline", "flops_percent": 100.0, "fid": 26.00, "clip_score": 26.05, "vqa_score": 70.17},
-        "emu_reduced": {"type": "proposed", "flops_percent": 52.9, "fid": 26.10, "clip_score": 26.07, "vqa_score": 70.09}
+        "t2i_transformer_100_compute": {"type": "baseline", "fid": 14.75, "clip_score": 25.60, "vqa_score": 63.29, "normalized_flops": 1.0},
+        "t2i_transformer_58_compute": {"type": "proposed", "fid": 14.71, "clip_score": 25.58, "vqa_score": 63.26, "normalized_flops": 0.58},
+        "emu_100_compute": {"type": "baseline", "fid": 26.00, "clip_score": 26.05, "vqa_score": 70.17, "normalized_flops": 1.0},
+        "emu_69_compute": {"type": "proposed", "fid": 26.00, "clip_score": 26.08, "vqa_score": 70.37, "normalized_flops": 0.69}
       }
     },
-    "t2i_quality_preservation": {
-      "description": "Detailed VQA preservation at reduced compute from Tables 1 and 2.",
-      "weight": 0.20,
-      "primary_metric": "vqa_score",
+    "synthetic_class_conditioned_generation": {
+      "description": "Scaled reproduction benchmark for class-conditioned generation on procedural images.",
+      "weight": 0.30,
+      "primary_metric": "mmd_quality",
       "metrics": {
-        "flops_percent": {"higher_is_better": false, "coefficient": -0.5},
-        "vqa_score": {"higher_is_better": true, "coefficient": 1.0}
+        "mmd_quality": {"higher_is_better": false, "coefficient": -1.0},
+        "spectral_distance": {"higher_is_better": false, "coefficient": -0.5},
+        "sample_diversity": {"higher_is_better": true, "coefficient": 0.2},
+        "normalized_flops": {"higher_is_better": false, "coefficient": -0.7}
       },
       "results": {
-        "t2i_transformer_full": {"type": "baseline", "flops_percent": 100.0, "vqa_score": 63.29},
-        "t2i_transformer_best_vqa": {"type": "proposed", "flops_percent": 64.6, "vqa_score": 63.89},
-        "t2i_transformer_58pct": {"type": "proposed", "flops_percent": 57.7, "vqa_score": 63.26},
-        "emu_full": {"type": "baseline", "flops_percent": 100.0, "vqa_score": 70.17},
-        "emu_53pct": {"type": "proposed", "flops_percent": 52.9, "vqa_score": 70.09}
-      }
-    },
-    "imagenet_quality_preservation": {
-      "description": "Class-conditioned ImageNet 256x256 FID-50k preservation reported in Section 4.1.",
-      "weight": 0.20,
-      "primary_metric": "fid_50k",
-      "metrics": {
-        "flops_percent": {"higher_is_better": false, "coefficient": -0.4},
-        "fid_50k": {"higher_is_better": false, "coefficient": -1.0}
-      },
-      "results": {
-        "dit_xl2_pretrained": {"type": "baseline", "flops_percent": 100.0, "fid_50k": 2.27},
-        "flexidit_powerful_only": {"type": "proposed", "flops_percent": 100.0, "fid_50k": 2.25}
-      }
-    },
-    "human_equal_compute_preference": {
-      "description": "Human preference results from Figure 7 right for Emu comparisons at approximately equal FLOPs and time.",
-      "weight": 0.15,
-      "primary_metric": "win_rate",
-      "metrics": {
-        "flops_percent": {"higher_is_better": false, "coefficient": -0.3},
-        "win_rate": {"higher_is_better": true, "coefficient": 1.0},
-        "tie_rate": {"higher_is_better": true, "coefficient": 0.2},
-        "loss_rate": {"higher_is_better": false, "coefficient": -0.8}
-      },
-      "results": {
-        "emu_40_powerful_10_weak": {"type": "proposed", "flops_percent": 84.3, "win_rate": 33.5, "tie_rate": 42.5, "loss_rate": 24.0},
-        "emu_30_powerful_20_weak": {"type": "proposed", "flops_percent": 68.6, "win_rate": 35.5, "tie_rate": 41.5, "loss_rate": 23.0},
-        "emu_20_powerful_30_weak": {"type": "proposed", "flops_percent": 52.9, "win_rate": 35.5, "tie_rate": 44.0, "loss_rate": 20.5},
-        "emu_10_powerful_40_weak": {"type": "proposed", "flops_percent": 37.2, "win_rate": 43.0, "tie_rate": 41.5, "loss_rate": 15.5}
-      }
-    },
-    "video_quality_at_reduced_compute": {
-      "description": "Text-to-video headline from Section 4.3 and Figure 8: up to 75% lower denoising compute with little VBench degradation.",
-      "weight": 0.10,
-      "primary_metric": "flops_percent",
-      "metrics": {
-        "flops_percent": {"higher_is_better": false, "coefficient": -1.0},
-        "vbench_average": {"higher_is_better": true, "coefficient": 1.0}
-      },
-      "results": {
-        "video_dit_full": {"type": "baseline", "flops_percent": 100.0, "vbench_average": 70.4},
-        "video_dit_reduced_headline": {"type": "proposed", "flops_percent": 25.2, "vbench_average": 70.2}
+        "static_dit_100_compute": {"type": "baseline", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 1.0},
+        "flexidit_100_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 1.0},
+        "flexidit_62_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.625},
+        "flexidit_44_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.4375}
       }
     }
   }

@@ -1,0 +1,58 @@
+import json
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+
+def _features(images: torch.Tensor) -> torch.Tensor:
+    x = ((images.float() + 1.0) / 2.0).clamp(0, 1)
+    pooled = [F.avg_pool2d(x, k).flatten(1) for k in (2, 4, 8)]
+    gx = x[:, :, :, 1:] - x[:, :, :, :-1]
+    gy = x[:, :, 1:, :] - x[:, :, :-1, :]
+    stats = torch.cat([
+        x.mean(dim=(2, 3)),
+        x.std(dim=(2, 3)),
+        gx.abs().mean(dim=(2, 3)),
+        gy.abs().mean(dim=(2, 3)),
+    ], dim=1)
+    return torch.cat(pooled + [stats], dim=1)
+
+
+def polynomial_mmd(real: torch.Tensor, fake: torch.Tensor) -> float:
+    real_f = _features(real)
+    fake_f = _features(fake)
+    dim = real_f.shape[1]
+    k_xx = ((real_f @ real_f.T) / dim + 1.0) ** 3
+    k_yy = ((fake_f @ fake_f.T) / dim + 1.0) ** 3
+    k_xy = ((real_f @ fake_f.T) / dim + 1.0) ** 3
+    return float((k_xx.mean() + k_yy.mean() - 2.0 * k_xy.mean()).clamp_min(0.0))
+
+
+def spectral_distance(real: torch.Tensor, fake: torch.Tensor) -> float:
+    r = torch.fft.rfft2(real.float(), norm="ortho").abs().mean(0)
+    f = torch.fft.rfft2(fake.float(), norm="ortho").abs().mean(0)
+    return float(F.l1_loss(f, r))
+
+
+def diversity(images: torch.Tensor) -> float:
+    flat = images.flatten(1)
+    idx = torch.randperm(flat.shape[0])[: min(256, flat.shape[0])]
+    d = torch.cdist(flat[idx], flat[idx])
+    return float(d.mean())
+
+
+def evaluate_outputs(metadata_path: str) -> dict:
+    metadata_path = Path(metadata_path)
+    meta = json.loads(metadata_path.read_text())
+    real = torch.load(meta["real_path"], map_location="cpu")["images"]
+    results = {}
+    for name, run in meta["runs"].items():
+        fake = torch.load(run["path"], map_location="cpu")["images"]
+        results[name] = {
+            "mmd_quality": polynomial_mmd(real, fake),
+            "spectral_distance": spectral_distance(real, fake),
+            "sample_diversity": diversity(fake),
+            "normalized_flops": float(run["normalized_flops"]),
+        }
+    return results

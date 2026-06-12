@@ -9,12 +9,14 @@
 # Make sure all data, code, and dependencies are already in the
 # workspace or baked into the container before submitting.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+export TRAIN_SAMPLES=512
+export SAMPLE_COUNT=64
+export BASE_EPOCHS=2
+export FLEX_EPOCHS=1
+export BATCH_SIZE=64
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+bash scripts/reproduce.sh
