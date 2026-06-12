@@ -46,7 +46,11 @@
         "flexidit_100_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 1.0},
         "flexidit_72_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.71875},
         "flexidit_62_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.625},
-        "flexidit_44_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.4375}
+        "flexidit_44_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.4375},
+        "flexidit_73_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.7265625},
+        "flexidit_64_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.6354166667},
+        "flexidit_59_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.58984375},
+        "flexidit_45_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.453125}
       }
     },
     "weak_powerful_prediction_alignment": {

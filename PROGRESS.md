@@ -5,8 +5,8 @@
 - Read the FlexiDiT paper and identified the core method: flexible patch-size DiT denoising with early weak steps and later powerful steps.
 - Implemented a scaled FlexiDiT reproduction for a procedural class-conditioned image benchmark.
 - Added method, baseline, and evaluation scripts. Evaluation reads saved image artifacts and metadata only.
-- Completed a GPU smoke run of the actual method end-to-end.
-- Reached `secondary_claims` on the scaled benchmark: exact full-compute preservation, a lower-compute quality curve, and a weak-vs-powerful prediction alignment diagnostic supporting the early weak-step scheduler.
+- Completed earlier GPU smoke and longer runs of the scaled method end-to-end.
+- After audit, the preservation-style reproduction is being strengthened with weak-mode LoRA adapters to match the paper's Sec. 3.2 route more closely before reclaiming `core_claim`.
 
 ## Results
 
@@ -84,6 +84,7 @@ This supports `secondary_claims` in the scaled reproduction: the weak patch mode
 
 ## Remaining
 
+- Run the updated LoRA-based FlexiDiT job with 24 base epochs and 48 weak-adapter epochs, then inspect whether the 59% and 45% compute settings preserve quality closely enough for `core_claim`.
 - Full-scale ImageNet DiT-XL/2, text-to-image, and video experiments from the paper are not reproduced, so milestones above `secondary_claims` remain open.
 - Future improvements can reduce the remaining MMD/spectral gap at 62% and 44% compute while respecting the fixed scaled benchmark constraints.
 
@@ -98,6 +99,7 @@ This supports `secondary_claims` in the scaled reproduction: the weak patch mode
 - The patch-id-preserved job fixed the full-compute constraint and reduced the lower-compute gap, but `flexidit_62_compute` is still not close enough to the static baseline for a robust `core_claim`.
 - The final high-noise weak-path run improved all reduced-compute settings and added an intermediate 72% compute point.
 - The secondary diagnostic job completed successfully and confirmed the expected high-noise/low-noise prediction-alignment pattern.
+- A code audit found the previous weak-path-only adaptation did not include the LoRA adapters used by the paper's preservation/distillation variant. The implementation now adds weak-mode LoRAs on self-attention and MLP projections and will be re-evaluated before claiming a milestone above `method_runs`.
 
 ## Deviations from Paper
 

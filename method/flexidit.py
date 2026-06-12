@@ -17,6 +17,7 @@ class DiffusionConfig:
     timesteps: int = 64
     patch_powerful: int = 2
     patch_weak: int = 4
+    lora_rank: int = 8
 
 
 def timestep_embedding(t: torch.Tensor, dim: int) -> torch.Tensor:
@@ -29,22 +30,60 @@ def timestep_embedding(t: torch.Tensor, dim: int) -> torch.Tensor:
     return emb
 
 
-class AdaBlock(nn.Module):
-    def __init__(self, hidden: int, heads: int):
+class LoRALinear(nn.Module):
+    """Linear layer with an optional unmerged LoRA branch for weak-patch inference."""
+
+    def __init__(self, in_features: int, out_features: int, rank: int, bias: bool = True):
         super().__init__()
+        self.linear = nn.Linear(in_features, out_features, bias=bias)
+        self.rank = rank
+        if rank > 0:
+            self.lora_down = nn.Linear(in_features, rank, bias=False)
+            self.lora_up = nn.Linear(rank, out_features, bias=False)
+            nn.init.kaiming_uniform_(self.lora_down.weight, a=math.sqrt(5))
+            nn.init.zeros_(self.lora_up.weight)
+
+    def forward(self, x: torch.Tensor, use_lora: bool = False) -> torch.Tensor:
+        y = self.linear(x)
+        if use_lora and self.rank > 0:
+            y = y + self.lora_up(self.lora_down(x))
+        return y
+
+
+class AdaBlock(nn.Module):
+    def __init__(self, hidden: int, heads: int, lora_rank: int):
+        super().__init__()
+        self.hidden = hidden
+        self.heads = heads
+        self.head_dim = hidden // heads
         self.norm1 = nn.LayerNorm(hidden, elementwise_affine=False)
-        self.attn = nn.MultiheadAttention(hidden, heads, batch_first=True)
+        self.qkv = LoRALinear(hidden, 3 * hidden, lora_rank)
+        self.proj = LoRALinear(hidden, hidden, lora_rank)
         self.norm2 = nn.LayerNorm(hidden, elementwise_affine=False)
-        self.mlp = nn.Sequential(nn.Linear(hidden, 4 * hidden), nn.GELU(), nn.Linear(4 * hidden, hidden))
+        self.mlp_fc1 = LoRALinear(hidden, 4 * hidden, lora_rank)
+        self.mlp_fc2 = LoRALinear(4 * hidden, hidden, lora_rank)
         self.ada = nn.Sequential(nn.SiLU(), nn.Linear(hidden, 6 * hidden))
 
-    def forward(self, x: torch.Tensor, cond: torch.Tensor) -> torch.Tensor:
+    def _attention(self, h: torch.Tensor, use_lora: bool) -> torch.Tensor:
+        b, n, _ = h.shape
+        q, k, v = self.qkv(h, use_lora).chunk(3, dim=-1)
+        q = q.view(b, n, self.heads, self.head_dim).transpose(1, 2)
+        k = k.view(b, n, self.heads, self.head_dim).transpose(1, 2)
+        v = v.view(b, n, self.heads, self.head_dim).transpose(1, 2)
+        h = F.scaled_dot_product_attention(q, k, v)
+        h = h.transpose(1, 2).reshape(b, n, self.hidden)
+        return self.proj(h, use_lora)
+
+    def _mlp(self, h: torch.Tensor, use_lora: bool) -> torch.Tensor:
+        return self.mlp_fc2(F.gelu(self.mlp_fc1(h, use_lora)), use_lora)
+
+    def forward(self, x: torch.Tensor, cond: torch.Tensor, use_lora: bool = False) -> torch.Tensor:
         s1, b1, g1, s2, b2, g2 = self.ada(cond).chunk(6, dim=-1)
         h = self.norm1(x) * (1 + s1[:, None]) + b1[:, None]
-        h, _ = self.attn(h, h, h, need_weights=False)
+        h = self._attention(h, use_lora)
         x = x + (1 + g1[:, None]) * h
         h = self.norm2(x) * (1 + s2[:, None]) + b2[:, None]
-        x = x + (1 + g2[:, None]) * self.mlp(h)
+        x = x + (1 + g2[:, None]) * self._mlp(h, use_lora)
         return x
 
 
@@ -83,9 +122,13 @@ class FlexiDiT(nn.Module):
         max_tokens = (cfg.image_size // cfg.patch_powerful) ** 2
         self.pos_embed = nn.Parameter(torch.randn(max_tokens, cfg.hidden) * 0.02)
         self.patch_embed_id = nn.Embedding(8, cfg.hidden)
+        if flex:
+            # The preservation variant keeps the original patch-size path unchanged
+            # and learns a separate patch-size token only for the new weak mode.
+            self.weak_patch_embed = nn.Parameter(torch.zeros(cfg.hidden))
         self.time_mlp = nn.Sequential(nn.Linear(cfg.hidden, cfg.hidden), nn.SiLU(), nn.Linear(cfg.hidden, cfg.hidden))
         self.class_embed = nn.Embedding(cfg.num_classes, cfg.hidden)
-        self.blocks = nn.ModuleList([AdaBlock(cfg.hidden, cfg.heads) for _ in range(cfg.depth)])
+        self.blocks = nn.ModuleList([AdaBlock(cfg.hidden, cfg.heads, cfg.lora_rank) for _ in range(cfg.depth)])
         self.final_norm = nn.LayerNorm(cfg.hidden)
 
     def _patchify(self, x: torch.Tensor, patch: int) -> torch.Tensor:
@@ -130,10 +173,14 @@ class FlexiDiT(nn.Module):
         patches = self._patchify(x, patch)
         h = self._embed(patches, patch)
         h = h + self._pos(patch, x.shape[0], x.device)
-        h = h + self.patch_embed_id(torch.full((x.shape[0],), patch, device=x.device))[:, None]
+        use_weak_adapters = self.flex and patch == self.cfg.patch_weak
+        if use_weak_adapters:
+            h = h + self.weak_patch_embed[None, None]
+        else:
+            h = h + self.patch_embed_id(torch.full((x.shape[0],), patch, device=x.device))[:, None]
         cond = self.time_mlp(timestep_embedding(t, self.cfg.hidden)) + self.class_embed(labels)
         for block in self.blocks:
-            h = block(h, cond)
+            h = block(h, cond, use_lora=use_weak_adapters)
         out = self._decode(self.final_norm(h), patch)
         return self._unpatchify(out, patch)
 

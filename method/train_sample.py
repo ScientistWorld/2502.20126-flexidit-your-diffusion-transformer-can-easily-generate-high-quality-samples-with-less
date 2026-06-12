@@ -45,7 +45,12 @@ def train_model(model, loader, diffusion, cfg, device, epochs, lr, flex, teacher
         for p in teacher.parameters():
             p.requires_grad_(False)
         for name, p in model.named_parameters():
-            trainable = name.startswith("patch_embed.") or name.startswith("patch_out.")
+            trainable = (
+                name.startswith("patch_embed.")
+                or name.startswith("patch_out.")
+                or name == "weak_patch_embed"
+                or ".lora_" in name
+            )
             p.requires_grad_(trainable)
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=1e-3)
     for epoch in range(epochs):
@@ -65,16 +70,21 @@ def generate_artifacts(model, diffusion, cfg, out_dir, device, sample_count):
     runs = {}
     for name, weak_steps in [
         ("flexidit_100_compute", 0),
-        ("flexidit_72_compute", int(cfg.timesteps * 0.375)),
-        ("flexidit_62_compute", cfg.timesteps // 2),
-        ("flexidit_44_compute", int(cfg.timesteps * 0.75)),
+        ("flexidit_73_compute", int(cfg.timesteps * 0.375)),
+        ("flexidit_64_compute", cfg.timesteps // 2),
+        ("flexidit_59_compute", int(cfg.timesteps * 0.5625)),
+        ("flexidit_45_compute", int(cfg.timesteps * 0.75)),
     ]:
         torch.manual_seed(4242)
         imgs = diffusion.sample(model, labels, weak_steps, cfg.patch_weak, cfg.patch_powerful).cpu()
         path = out / f"{name}.pt"
         torch.save({"images": imgs, "labels": labels.cpu()}, path)
         weak_ratio = (cfg.image_size // cfg.patch_weak) ** 2 / ((cfg.image_size // cfg.patch_powerful) ** 2)
-        compute = ((cfg.timesteps - weak_steps) + weak_steps * weak_ratio) / cfg.timesteps
+        # Unmerged weak-mode LoRAs add a small per-token linear overhead. We
+        # account for it in normalized FLOPs instead of reporting wall time.
+        lora_linear_overhead = (16.0 * cfg.hidden * cfg.lora_rank) / (12.0 * cfg.hidden * cfg.hidden)
+        weak_step_cost = weak_ratio * (1.0 + lora_linear_overhead)
+        compute = ((cfg.timesteps - weak_steps) + weak_steps * weak_step_cost) / cfg.timesteps
         runs[name] = {"path": str(path), "normalized_flops": float(compute), "weak_steps": weak_steps}
     torch.save({"images": real, "labels": labels.cpu()}, out / "real.pt")
     with open(out / "metadata.json", "w", encoding="utf-8") as f:
