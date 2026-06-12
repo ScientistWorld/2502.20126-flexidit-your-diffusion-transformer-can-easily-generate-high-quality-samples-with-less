@@ -27,7 +27,12 @@ cd /home/user
 mkdir -p scoring
 
 if [ "$#" -eq 0 ]; then
-  set -- checkpoints/flexidit_small/outputs/metadata.json
+  mapfile -t metadata_paths < <(find checkpoints -path "*/outputs/metadata.json" -type f | sort)
+  if [ "${#metadata_paths[@]}" -eq 0 ]; then
+    echo "No metadata artifacts found under checkpoints/*/outputs/metadata.json" >&2
+    exit 1
+  fi
+  set -- "${metadata_paths[@]}"
 fi
 
 python -m eval.evaluate --metadata "$@"

@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-06-12 19:40] - secondary_claims
+- Tightened the executable handoff after audit: `scripts/run.sh` now regenerates ignored checkpoint artifacts through `scripts/reproduce.sh` instead of only rescoring files that happen to exist.
+- Updated `scripts/method.sh` defaults to the verified 24 static / 48 weak-adapter epoch schedule that produced the accepted LoRA preservation results.
+- Made standalone `scripts/evaluate.sh` discover all checkpoint metadata by default, so baseline and method artifacts are scored together.
+- Prepared a new GPU submission to verify the full regenerate-and-score path from code.
+
 ### [2026-06-12 19:07] - secondary_claims
 - Reviewed completed GPU job `8893170b-387`; it exited successfully after training the static path for 24 epochs and the weak LoRA path for 48 epochs.
 - Regenerated `scoring/scores.json` for the current preservation-style LoRA schedules: 100%, 73%, 64%, 59%, and 45% normalized FLOPs.

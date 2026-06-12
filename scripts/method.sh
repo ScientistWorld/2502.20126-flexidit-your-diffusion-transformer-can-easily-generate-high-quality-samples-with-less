@@ -14,8 +14,8 @@ python -m method.train_sample \
   --out checkpoints/flexidit_small \
   --train-samples "${TRAIN_SAMPLES:-4096}" \
   --sample-count "${SAMPLE_COUNT:-512}" \
-  --base-epochs "${BASE_EPOCHS:-14}" \
-  --flex-epochs "${FLEX_EPOCHS:-8}" \
+  --base-epochs "${BASE_EPOCHS:-24}" \
+  --flex-epochs "${FLEX_EPOCHS:-48}" \
   --batch-size "${BATCH_SIZE:-128}"
 
 bash scripts/baseline.sh static_dit

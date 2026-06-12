@@ -1,3 +1,5 @@
-action: done
+action: submit
+gpus: 1
+test: false
 milestone: secondary_claims
-notes: "Final verification passed after scoring and documentation fixes; workspace is ready as a scaled FlexiDiT gym."
+notes: "Regenerate the scaled FlexiDiT artifacts from code with the verified 24/48 epoch schedule, then score top-level/train/test outputs and run validation."

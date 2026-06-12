@@ -9,6 +9,7 @@
 - Audit confirmed the previous preserved patch-path and scheduler diagnostic runs support the reset `core_claim_plus` milestone.
 - The current preservation-style implementation has been strengthened with weak-mode LoRA adapters to match the paper's Sec. 3.2 route more closely.
 - GPU job `8893170b-387` regenerated the current LoRA scores successfully and supports `secondary_claims` in the scaled reproduction.
+- The default method and submitted job scripts now regenerate the verified schedule from code rather than depending on ignored checkpoint artifacts.
 
 ## Results
 
@@ -119,6 +120,7 @@ This restores `secondary_claims`: the current method preserves the full-compute 
 - Continuation audit found the evaluator and scripts are structurally sound, but `scoring/scores.json` is stale relative to the current LoRA method and `TARGETS.md`; the next submitted job regenerates those scores.
 - The LoRA verification job completed successfully and replaced the stale score schedule with the current 73/64/59/45 compute targets.
 - The validator flagged the older `weak_powerful_prediction_alignment` reference ratio of 5.86 as inconsistent with the validated LoRA run. That value was a stale scaled-run diagnostic rather than a paper-reported number, so `reference.json` now records the current scaled-gym diagnostic target.
+- A final packaging audit found that `scripts/run.sh` rescored existing ignored artifacts and that `scripts/evaluate.sh` omitted the baseline by default. Both are fixed; the next job regenerates artifacts through `scripts/reproduce.sh`, then scores the top-level, train, and test splits.
 
 ## Deviations from Paper
 

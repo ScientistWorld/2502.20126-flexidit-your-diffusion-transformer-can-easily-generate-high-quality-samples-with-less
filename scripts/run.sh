@@ -13,11 +13,14 @@ set -euo pipefail
 
 cd /home/user
 
+rm -rf checkpoints/flexidit_small checkpoints/static_baseline
 rm -f scoring/scores.json scoring/scores_train.json scoring/scores_test.json
 
-bash scripts/evaluate.sh \
+bash scripts/reproduce.sh
+bash scripts/evaluate_train.sh \
   checkpoints/static_baseline/outputs/metadata.json \
   checkpoints/flexidit_small/outputs/metadata.json
-bash scripts/evaluate_train.sh
-bash scripts/evaluate_test.sh
+bash scripts/evaluate_test.sh \
+  checkpoints/static_baseline/outputs/metadata.json \
+  checkpoints/flexidit_small/outputs/metadata.json
 python validate.py --compare
