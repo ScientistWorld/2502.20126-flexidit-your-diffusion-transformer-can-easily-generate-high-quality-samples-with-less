@@ -13,7 +13,11 @@ set -euo pipefail
 
 cd /home/user
 
-rm -f scoring/scores_train.json scoring/scores_test.json
+rm -f scoring/scores.json scoring/scores_train.json scoring/scores_test.json
 
+bash scripts/evaluate.sh \
+  checkpoints/static_baseline/outputs/metadata.json \
+  checkpoints/flexidit_small/outputs/metadata.json
 bash scripts/evaluate_train.sh
 bash scripts/evaluate_test.sh
+python validate.py --compare

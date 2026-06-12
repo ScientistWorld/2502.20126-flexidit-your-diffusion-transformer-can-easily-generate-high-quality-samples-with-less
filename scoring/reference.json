@@ -33,6 +33,7 @@
     },
     "synthetic_class_conditioned_generation": {
       "description": "Scaled reproduction benchmark for class-conditioned generation on procedural images.",
+      "notes": "The paper does not report this scaled procedural benchmark. The zero quality-distance anchors mark the ideal target distribution match; actual gym baselines are in scoring/scores.json.",
       "weight": 0.30,
       "primary_metric": "mmd_quality",
       "metrics": {
@@ -43,19 +44,20 @@
         "normalized_flops": {"higher_is_better": false, "coefficient": -0.7, "description": "Machine-independent denoising compute relative to the full static model."}
       },
       "results": {
-        "static_dit_100_compute": {"type": "baseline", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 1.0},
-        "flexidit_100_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 1.0},
-        "flexidit_72_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.71875},
-        "flexidit_62_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.625},
-        "flexidit_44_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.4375},
-        "flexidit_73_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.7265625},
-        "flexidit_64_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.6354166667},
-        "flexidit_59_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.58984375},
-        "flexidit_45_compute": {"type": "proposed", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.453125}
+        "static_dit_100_compute": {"type": "baseline", "mmd_quality": 0.0, "conditional_mmd": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 1.0},
+        "flexidit_100_compute": {"type": "proposed", "mmd_quality": 0.0, "conditional_mmd": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 1.0},
+        "flexidit_72_compute": {"type": "proposed", "mmd_quality": 0.0, "conditional_mmd": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.71875},
+        "flexidit_62_compute": {"type": "proposed", "mmd_quality": 0.0, "conditional_mmd": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.625},
+        "flexidit_44_compute": {"type": "proposed", "mmd_quality": 0.0, "conditional_mmd": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.4375},
+        "flexidit_73_compute": {"type": "proposed", "mmd_quality": 0.0, "conditional_mmd": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.7265625},
+        "flexidit_64_compute": {"type": "proposed", "mmd_quality": 0.0, "conditional_mmd": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.6354166667},
+        "flexidit_59_compute": {"type": "proposed", "mmd_quality": 0.0, "conditional_mmd": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.58984375},
+        "flexidit_45_compute": {"type": "proposed", "mmd_quality": 0.0, "conditional_mmd": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 0.453125}
       }
     },
     "weak_powerful_prediction_alignment": {
       "description": "Scaled diagnostic for the FlexiDiT scheduler rationale: weak patch-4 predictions should be closer to powerful patch-2 predictions at high-noise early denoising steps than at low-noise late steps. The paper motivates this behavior qualitatively in Fig. 4 rather than reporting this exact MSE ratio, so these reference values are the validated scaled-gym target for the implemented benchmark.",
+      "notes": "The paper reports this as a qualitative prediction-similarity rationale rather than these exact scalar metrics; values are scaled-gym targets from the verified reproduction artifacts.",
       "weight": 0.10,
       "primary_metric": "low_to_high_mse_ratio",
       "metrics": {

@@ -37,20 +37,39 @@ def spectral_distance(real: torch.Tensor, fake: torch.Tensor) -> float:
 
 def diversity(images: torch.Tensor) -> float:
     flat = images.flatten(1)
-    idx = torch.randperm(flat.shape[0])[: min(256, flat.shape[0])]
-    d = torch.cdist(flat[idx], flat[idx])
+    subset = flat[: min(256, flat.shape[0])]
+    d = torch.cdist(subset, subset)
     return float(d.mean())
+
+
+def conditional_mmd(real: torch.Tensor, fake: torch.Tensor, labels: torch.Tensor) -> float:
+    values = []
+    for label in torch.unique(labels).tolist():
+        mask = labels == label
+        if int(mask.sum()) < 2:
+            continue
+        values.append(polynomial_mmd(real[mask], fake[mask]))
+    if not values:
+        raise ValueError("Need at least one label with two or more samples for conditional_mmd")
+    return float(sum(values) / len(values))
 
 
 def evaluate_outputs(metadata_path: str) -> dict:
     metadata_path = Path(metadata_path)
     meta = json.loads(metadata_path.read_text())
-    real = torch.load(meta["real_path"], map_location="cpu", weights_only=True)["images"]
+    real_payload = torch.load(meta["real_path"], map_location="cpu", weights_only=True)
+    real = real_payload["images"]
+    labels = real_payload["labels"].long()
     results = {}
     for name, run in meta["runs"].items():
-        fake = torch.load(run["path"], map_location="cpu", weights_only=True)["images"]
+        fake_payload = torch.load(run["path"], map_location="cpu", weights_only=True)
+        fake = fake_payload["images"]
+        fake_labels = fake_payload["labels"].long()
+        if not torch.equal(fake_labels, labels):
+            raise ValueError(f"{name} labels do not match the reference class-conditioning labels")
         results[name] = {
             "mmd_quality": polynomial_mmd(real, fake),
+            "conditional_mmd": conditional_mmd(real, fake, labels),
             "spectral_distance": spectral_distance(real, fake),
             "sample_diversity": diversity(fake),
             "normalized_flops": float(run["normalized_flops"]),

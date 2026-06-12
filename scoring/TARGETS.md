@@ -6,8 +6,8 @@ Tests whether a class-conditioned diffusion generator maintains sample distribut
 
 - **Metric**: `mmd_quality` and `spectral_distance` (lower is better)
 - **Constraint metric**: `normalized_flops` (lower is better only when quality remains competitive)
-- **Preservation target**: `flexidit_100_compute` should match `static_dit_100_compute`; otherwise the flexible model has broken the original model.
-- **Compute targets**: `flexidit_73_compute`, `flexidit_64_compute`, `flexidit_59_compute`, and `flexidit_45_compute` trace the quality-compute curve with unmerged LoRA overhead included.
+- **Preservation target**: the full-compute submitted method should match the full-compute reference; otherwise compute-adaptive generation has changed the base task.
+- **Compute targets**: the reduced-compute entries trace the quality-compute curve with method-reported per-step FLOPs included.
 - **Diversity guardrail**: `sample_diversity` (higher is better)
 - **How to run**: `bash scripts/reproduce.sh`, or evaluate existing artifacts with `bash scripts/evaluate.sh <metadata.json> ...`
 

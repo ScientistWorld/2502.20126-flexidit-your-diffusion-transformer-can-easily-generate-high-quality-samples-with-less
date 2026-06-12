@@ -1,3 +1,5 @@
-action: done
+action: submit
+gpus: 0
+test: true
 milestone: secondary_claims
-notes: "Packaging audit passed: no external artifacts are required; procedural data and regenerated checkpoints line up with download.sh."
+notes: "CPU verification job: recompute scores.json/train/test from existing artifacts after evaluator and documentation fixes, then run validate.py --compare."
