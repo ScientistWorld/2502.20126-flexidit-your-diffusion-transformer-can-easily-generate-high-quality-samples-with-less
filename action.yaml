@@ -1,4 +1,4 @@
-action: submit
+action: done
 gpus: 0
 test: false
-notes: "Run scoring-only eval/train and eval/test on existing final artifacts; populate split scores for inspection."
+notes: "Seeded artifact half-split; 34 train metric-values, 34 test metric-values; generation test gaps are small (MMD about +0.0021 to +0.0026, diversity about +0.18 to +0.22); diagnostic alignment is aggregate and identical across slices."
