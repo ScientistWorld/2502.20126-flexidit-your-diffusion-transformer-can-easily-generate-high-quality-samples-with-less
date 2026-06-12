@@ -6,7 +6,7 @@
 - Implemented a scaled FlexiDiT reproduction for a procedural class-conditioned image benchmark.
 - Added method, baseline, and evaluation scripts. Evaluation reads saved image artifacts and metadata only.
 - Completed a GPU smoke run of the actual method end-to-end.
-- Reached `core_claim_plus` on the scaled benchmark: exact full-compute preservation plus a lower-compute quality curve.
+- Reached `secondary_claims` on the scaled benchmark: exact full-compute preservation, a lower-compute quality curve, and a weak-vs-powerful prediction alignment diagnostic supporting the early weak-step scheduler.
 
 ## Results
 
@@ -68,9 +68,23 @@ Final high-noise weak-path run:
 
 This supports `core_claim_plus` for the scaled reproduction: FlexiDiT exactly preserves the full-compute static path and provides a coherent quality-compute curve across three lower-compute schedules.
 
+Secondary scheduler-rationale run:
+
+- `patch2_equivalence_max_abs`: 0.0000
+- `weak_powerful_mse_high_noise`: 0.0570
+- `weak_powerful_mse_low_noise`: 0.3340
+- `low_to_high_mse_ratio`: 5.8620
+- `static_dit_100_compute`: MMD 0.0555, spectral distance 0.1843, diversity 14.9628, normalized FLOPs 1.0
+- `flexidit_100_compute`: MMD 0.0555, spectral distance 0.1843, diversity 14.9828, normalized FLOPs 1.0
+- `flexidit_72_compute`: MMD 0.1066, spectral distance 0.2203, diversity 17.2169, normalized FLOPs 0.71875
+- `flexidit_62_compute`: MMD 0.1275, spectral distance 0.2338, diversity 17.9995, normalized FLOPs 0.625
+- `flexidit_44_compute`: MMD 0.1624, spectral distance 0.2608, diversity 19.3411, normalized FLOPs 0.4375
+
+This supports `secondary_claims` in the scaled reproduction: the weak patch mode is substantially closer to the powerful patch mode on high-noise early denoising states than on low-noise late states, matching the paper's rationale for using cheaper early denoising.
+
 ## Remaining
 
-- Full-scale ImageNet DiT-XL/2, text-to-image, and video experiments from the paper are not reproduced.
+- Full-scale ImageNet DiT-XL/2, text-to-image, and video experiments from the paper are not reproduced, so milestones above `secondary_claims` remain open.
 - Future improvements can reduce the remaining MMD/spectral gap at 62% and 44% compute while respecting the fixed scaled benchmark constraints.
 
 ## Issues
@@ -83,6 +97,7 @@ This supports `core_claim_plus` for the scaled reproduction: FlexiDiT exactly pr
 - The deterministic-sampling job showed the stronger root cause: patch-id embeddings were not preserved. This is fixed by copying and freezing `patch_embed_id` from the static model.
 - The patch-id-preserved job fixed the full-compute constraint and reduced the lower-compute gap, but `flexidit_62_compute` is still not close enough to the static baseline for a robust `core_claim`.
 - The final high-noise weak-path run improved all reduced-compute settings and added an intermediate 72% compute point.
+- The secondary diagnostic job completed successfully and confirmed the expected high-noise/low-noise prediction-alignment pattern.
 
 ## Deviations from Paper
 
