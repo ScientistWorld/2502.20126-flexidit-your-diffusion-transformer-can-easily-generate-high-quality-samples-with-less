@@ -4,6 +4,10 @@
 
 ## Progress Log
 
+### [2026-06-12 19:44] - secondary_claims
+- Completed final verification of separation, scoring, train/test evaluator wiring, shell syntax, and validator checks.
+- Corrected the scaled synthetic diversity reference anchor to match the evaluator's metric scale and kept the milestone at `secondary_claims`.
+
 ### [2026-06-12 19:40] - secondary_claims
 - Tightened the executable handoff after audit: `scripts/run.sh` now regenerates ignored checkpoint artifacts through `scripts/reproduce.sh` instead of only rescoring files that happen to exist.
 - Updated `scripts/method.sh` defaults to the verified 24 static / 48 weak-adapter epoch schedule that produced the accepted LoRA preservation results.

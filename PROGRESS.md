@@ -10,6 +10,7 @@
 - The current preservation-style implementation has been strengthened with weak-mode LoRA adapters to match the paper's Sec. 3.2 route more closely.
 - GPU job `8893170b-387` regenerated the current LoRA scores successfully and supports `secondary_claims` in the scaled reproduction.
 - The default method and submitted job scripts now regenerate the verified schedule from code rather than depending on ignored checkpoint artifacts.
+- Final verification passed separation, scoring, train/test wiring, shell syntax, and validator checks; the only scoring metadata change was aligning the synthetic diversity reference anchor with the evaluator's metric scale.
 
 ## Results
 
@@ -121,6 +122,7 @@ This restores `secondary_claims`: the current method preserves the full-compute 
 - The LoRA verification job completed successfully and replaced the stale score schedule with the current 73/64/59/45 compute targets.
 - The validator flagged the older `weak_powerful_prediction_alignment` reference ratio of 5.86 as inconsistent with the validated LoRA run. That value was a stale scaled-run diagnostic rather than a paper-reported number, so `reference.json` now records the current scaled-gym diagnostic target.
 - A final packaging audit found that `scripts/run.sh` rescored existing ignored artifacts and that `scripts/evaluate.sh` omitted the baseline by default. Both are fixed; the next job regenerates artifacts through `scripts/reproduce.sh`, then scores the top-level, train, and test splits.
+- Final verification found the synthetic `sample_diversity` reference anchor was on a normalized `1.0` scale while the evaluator reports pairwise spread near `15.x`. This is now documented and corrected in `reference.json`; reproduced `scores.json` values were left as generated.
 
 ## Deviations from Paper
 
