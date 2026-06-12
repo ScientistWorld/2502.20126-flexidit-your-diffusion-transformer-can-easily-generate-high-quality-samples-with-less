@@ -1,9 +1,4 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
-# Do NOT sleep, poll, or wait. The system reads this file
-# only after your turn ends.
-action: done
+action: submit
 gpus: 0
 test: false
-milestone: secondary_claims
-notes: "Improvements: added class-conditional MMD to train/test scoring, enforced label-bearing method artifacts, documented metric definitions. Notes: no runtime evaluator execution in this design-only pass; see DESIGN_NOTES.md."
+notes: "Run scoring-only eval/train and eval/test on existing final artifacts; populate split scores for inspection."

@@ -13,11 +13,7 @@ set -euo pipefail
 
 cd /home/user
 
-export TRAIN_SAMPLES=4096
-export SAMPLE_COUNT=512
-export BASE_EPOCHS=24
-export FLEX_EPOCHS=48
-export BATCH_SIZE=128
+rm -f scoring/scores_train.json scoring/scores_test.json
 
-rm -rf checkpoints/flexidit_small checkpoints/static_baseline
-bash scripts/reproduce.sh
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh
