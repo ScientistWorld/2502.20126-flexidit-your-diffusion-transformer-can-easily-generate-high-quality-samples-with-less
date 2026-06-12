@@ -1,17 +1,13 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Can diffusion-based image and video generators reduce inference compute substantially while preserving the perceptual quality, distributional fidelity, and conditioning alignment of samples produced by a strong pretrained Diffusion Transformer?
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+High-quality diffusion generation often requires many repeated denoising network evaluations. Reducing per-sample compute without losing quality would lower serving cost, improve latency, and make high-resolution image and video generation more practical.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system should generate samples with quality and conditioning metrics comparable to the full-compute pretrained generator while using meaningfully fewer denoising FLOPs. The comparison should hold under the same model family, data, solver settings, prompt/class inputs, and evaluation protocol, and should not trade off diversity or alignment for raw speed.

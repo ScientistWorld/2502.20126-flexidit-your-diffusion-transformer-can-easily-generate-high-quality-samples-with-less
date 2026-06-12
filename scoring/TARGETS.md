@@ -1,50 +1,35 @@
 # Evaluation Targets
 
-<!-- Do not edit this unless you decide to stop -->
+## Primary: t2i_quality_at_reduced_compute
 
-<!--
-Describe what a scientist could optimize and how to measure it.
+Tests whether text-conditioned image generation preserves distributional quality and prompt alignment while lowering denoising compute.
+- **Metric:** flops_percent (lower is better)
+- **Quality metrics:** fid (lower is better), clip_score (higher is better), vqa_score (higher is better)
+- **How to run evaluation:** Generate images for the fixed text-prompt benchmark suite with the same pretrained model family, resolution, sampler, number of denoising steps, guidance protocol, and metric implementations as the reference setting.
 
-If a paper claims "we get X without sacrificing Y." Your targets must
-capture BOTH sides. Without constraint targets, a scientist can trivially
-"improve" by breaking the property the paper was designed to satisfy.
+## Constraint: t2i_quality_preservation
 
-Three kinds of targets:
+Tests whether compute savings are not achieved by degrading text-conditioned image quality or alignment relative to the full-compute reference.
+- **Metric:** fid (lower is better), clip_score (higher is better), vqa_score (higher is better)
+- **How to run evaluation:** Compare reduced-compute samples against the full-compute baseline on the same generated-image benchmark and report all metrics together with denoising FLOPs.
 
-  PRIMARY    — the main thing the paper optimizes (accuracy, PSNR, etc.)
-  CONSTRAINT — what the paper must maintain (security, fairness, param count,
-               baseline comparison). Constraint metrics guard against cheating:
-               a scientist who ignores the constraint should score WORSE.
-  ABLATION   — what breaks when the key idea is removed (wrong-key test,
-               no-module test). Proves the method actually does something. 
-               This can be ignored if truly not important.
+## Primary: imagenet_quality_preservation
 
-For each target, write:
-- What the experiment tests (one sentence)
-- The primary metric and direction (higher/lower is better)
-- How to run evaluation
+Tests whether class-conditioned image generation preserves ImageNet sample fidelity under the paper's standard generation protocol.
+- **Metric:** fid_50k (lower is better)
+- **Constraint metric:** flops_percent (lower is better)
+- **How to run evaluation:** Generate 50,000 ImageNet 256x256 class-conditioned samples with matched labels, sampler, step count, and guidance settings, then compute FID-50k.
 
-Every target here MUST appear in both reference.json and scores.json.
-Do not list targets you cannot measure — phantom targets are worse than
-missing targets.
+## Secondary: human_equal_compute_preference
 
-Example for a steganography paper:
+Tests whether reduced-compute high-resolution image generation is preferred to, or at least competitive with, a baseline that spends similar compute by using fewer denoising steps.
+- **Metric:** win_rate (higher is better), loss_rate (lower is better)
+- **Constraint metric:** flops_percent (lower is better)
+- **How to run evaluation:** Run pairwise human preference evaluation on the fixed prompt set against an approximately equal-compute baseline and aggregate win, tie, and loss rates.
 
-## Primary: reconstruction_quality
-Cover and hidden scene PSNR on Blender Synthetic.
-- **Metric**: psnr (higher is better)
+## Secondary: video_quality_at_reduced_compute
 
-## Constraint: key_security
-Wrong-key rendering must produce incoherent output.
-- **Metric**: wrong_key_psnr (lower is better — high means security is broken)
-
-## Ablation: vs_standalone_baseline
-Cover quality should match standalone model (no hidden scene embedded).
-- **Metric**: psnr_gap (lower is better — large gap means hiding costs quality)
-
-Delete this comment block and fill in your actual targets below.
--->
-
-<!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
-
-<!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+Tests whether text-conditioned video generation maintains benchmark quality while reducing denoising compute.
+- **Metric:** vbench_average (higher is better)
+- **Constraint metric:** flops_percent (lower is better)
+- **How to run evaluation:** Generate videos for the fixed MovieGenBench prompt set with matched resolution, frame count, sampler, and step count, then compute the VBench average over the standard dimensions.

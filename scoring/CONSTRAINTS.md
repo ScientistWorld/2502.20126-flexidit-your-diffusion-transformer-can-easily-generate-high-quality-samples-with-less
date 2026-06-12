@@ -1,78 +1,28 @@
 # Scientist Constraints
 
-<!-- Do not edit this unless you decide to stop -->
-
-<!--
-A scientist agent will attempt to improve on your reproduced results.
-These constraints define what the scientist must hold fixed, so that
-any improvement reflects genuine methodological innovation — not just
-throwing more resources at the problem.
-
-CONTEXT: Your reproduction becomes a benchmark environment. The scientist
-gets your code, data, evaluation pipeline, and these constraints. They
-must beat your scores while respecting every constraint listed here.
-Without good constraints, a scientist can trivially "improve" by swapping
-in a larger model, using a richer dataset that is simply publicly avaliable, or more 
-— none of which demonstrate real scientific insight.
-
-Your job is to act as a judge: distinguish between flexible innovation
-and non-genuine improvement. Constraints should block trivial gains
-(e.g. just swapping in a bigger model) while leaving room for creative
-methodology (e.g. a clever augmentation strategy, a better loss
-function, a novel use of existing tools). When in doubt, ask: "does
-this require insight, or just more resources?" Lock down the resources,
-leave the insight open. Do not block innovation.
-
-For example, if a scientist downloads online IMDB reviews to supplement a
-sentiment dataset, that's resource scaling. But if they use an LLM to
-augment the existing training data, that's methodology — they designed
-that pipeline. This is just an example, but keep this kind of distinction 
-in mind when writing constraints.
-
-Be SPECIFIC to this paper. Generic constraints are useless. Name the
-exact model, the exact dataset, the exact splits. Explain the reasoning
-so the scientist understands the intent behind each constraint, not
-just the rule — this helps them judge edge cases on their own.
-
-Think about at least:
-- Model: architecture, size, pretrained weights
-- Data: which datasets, which splits, whether external data is allowed
-
-You may add other constraint categories if relevant to this paper
-(e.g. training procedure, evaluation protocol, problem formulation).
-
-Example for a sentiment analysis paper:
-
 ## Model
-The scientist must use BERT-base-uncased (110M parameters, HuggingFace
-`bert-base-uncased`). The paper's contribution is a novel fine-tuning
-strategy, not architecture design. Switching to a larger model (e.g.
-DeBERTa-v3-large, 304M params) would improve accuracy but would not
-demonstrate any methodological insight. The scientist may modify the
-fine-tuning procedure, add adapter layers, change the classification
-head, or alter the training loop — but the base encoder must remain
-BERT-base-uncased with its standard pretrained weights.
+
+Use the same pretrained Diffusion Transformer family and scale as the benchmark setting being compared. For ImageNet, this means DiT-XL/2 at 256x256. For text-to-image, this means the T2I Transformer / Emu-style DiT settings used by the environment. For text-to-video, this means the Video DiT setting used by the environment. The paper's claim is about reducing inference compute for an existing strong DiT, not improving quality by replacing it with a larger generator.
+
+Do not replace the DiT backbone with a different generator family, a cascade of separate denoisers, or an ensemble of independently trained models. Small auxiliary parameters, adapters, schedulers, or routing logic are allowed only if the base model and evaluation scale remain fixed.
 
 ## Data
-The scientist must use only the provided SST-2 binary sentiment
-dataset (67,349 training examples, 872 validation, 1,821 test).
-No external sentiment corpora or additional human-labeled data.
-The test split must not be used for training or validation.
 
-Delete this comment block and fill in your actual constraints below.
+Use only the training or fine-tuning data made available by the benchmark environment for each setting. Do not add external image, video, caption, preference, or human-labeled datasets to improve generation quality or alignment. Evaluation prompts, labels, and generated samples must not be used for training or model selection except through the prescribed validation protocol.
 
-At the very end, write a compliance checklist for the scientist agent.
-Each item should be a concrete, verifiable condition the scientist can
-check off before submitting. These should mirror your constraints above
-but phrased as yes/no checks.
+## Evaluation Protocol
 
-Example checklist (for the sentiment analysis example above):
+Use the fixed evaluation inputs and metric implementations for each target. Keep resolution, number of generated samples, sampler family, denoising step count, guidance protocol, random seed policy, and prompt/class-label sources matched to the benchmark unless a target explicitly varies one of these factors. Always report denoising FLOPs percent together with quality metrics.
+
+## Compute Accounting
+
+Report theoretical denoising-process FLOPs relative to the full-compute baseline. Do not hide compute in extra denoiser calls, reranking, prompt rewriting beyond the baseline setting, test-time search, or multiple generated candidates unless those costs are included in the reported compute.
 
 ## Compliance Checklist
-- [ ] Model is BERT-base-uncased (110M params), not a larger variant
-- [ ] No external sentiment datasets used beyond SST-2
-- [ ] Test split not used for training or validation
 
-ONLY WRITE ABOUT WHAT TO RESTRICT. NEVER WRITE ABOUT WHAT REMAINS OPEN.
-
--->
+- [ ] Base generator is the benchmark DiT model family and scale for the chosen setting.
+- [ ] No larger replacement model, external generator, cascade, or ensemble is used.
+- [ ] No external training, fine-tuning, preference, or evaluation data is added.
+- [ ] Evaluation prompts/classes, sample counts, resolution, sampler, step count, and metrics match the benchmark protocol.
+- [ ] Denoising FLOPs percent includes all denoiser evaluations used to produce the submitted samples.
+- [ ] Quality/alignment metrics and compute metrics are reported together for every experiment.
