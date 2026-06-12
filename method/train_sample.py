@@ -18,13 +18,14 @@ def train_epoch(model, loader, diffusion, opt, cfg, device, flex: bool, teacher=
         t = torch.randint(0, cfg.timesteps, (x0.shape[0],), device=device)
         noise = torch.randn_like(x0)
         xt = diffusion.q_sample(x0, t, noise)
-        patch = cfg.patch_weak if flex and torch.rand(()) < 0.5 else cfg.patch_powerful
+        patch = cfg.patch_weak if teacher is not None else (cfg.patch_weak if flex and torch.rand(()) < 0.5 else cfg.patch_powerful)
         pred = model(xt, t, labels, patch)
-        loss = F.mse_loss(pred, noise)
-        if teacher is not None and patch == cfg.patch_weak:
+        if teacher is not None:
             with torch.no_grad():
                 teacher_pred = teacher(xt, t, labels, cfg.patch_powerful)
-            loss = loss + 0.5 * F.mse_loss(pred, teacher_pred)
+            loss = F.mse_loss(pred, teacher_pred) + 0.25 * F.mse_loss(pred, noise)
+        else:
+            loss = F.mse_loss(pred, noise)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -34,12 +35,15 @@ def train_epoch(model, loader, diffusion, opt, cfg, device, flex: bool, teacher=
 
 
 def train_model(model, loader, diffusion, cfg, device, epochs, lr, flex, teacher=None):
-    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-3)
     history = []
     if teacher is not None:
         teacher.eval()
         for p in teacher.parameters():
             p.requires_grad_(False)
+        for name, p in model.named_parameters():
+            trainable = name.startswith("patch_embed.") or name.startswith("patch_out.") or name.startswith("patch_embed_id.")
+            p.requires_grad_(trainable)
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=1e-3)
     for epoch in range(epochs):
         loss = train_epoch(model, loader, diffusion, opt, cfg, device, flex, teacher)
         history.append(loss)

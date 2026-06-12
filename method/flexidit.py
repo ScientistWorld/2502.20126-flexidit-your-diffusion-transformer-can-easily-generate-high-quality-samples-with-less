@@ -76,6 +76,10 @@ class FlexiDiT(nn.Module):
         self.out_dim = cfg.channels * self.base_patch * self.base_patch
         self.patch_embed = nn.Linear(self.in_dim, cfg.hidden)
         self.patch_out = nn.Linear(cfg.hidden, self.out_dim)
+        if flex:
+            powerful_dim = cfg.channels * cfg.patch_powerful * cfg.patch_powerful
+            self.powerful_patch_embed = nn.Linear(powerful_dim, cfg.hidden)
+            self.powerful_patch_out = nn.Linear(cfg.hidden, powerful_dim)
         max_tokens = (cfg.image_size // cfg.patch_powerful) ** 2
         self.pos_embed = nn.Parameter(torch.randn(max_tokens, cfg.hidden) * 0.02)
         self.patch_embed_id = nn.Embedding(8, cfg.hidden)
@@ -95,12 +99,16 @@ class FlexiDiT(nn.Module):
         return F.fold(x, output_size=(side * patch, side * patch), kernel_size=patch, stride=patch)
 
     def _embed(self, patches: torch.Tensor, patch: int) -> torch.Tensor:
+        if self.flex and patch == self.cfg.patch_powerful:
+            return self.powerful_patch_embed(patches)
         if not self.flex or patch == self.base_patch:
             return F.linear(patches, self.patch_embed.weight, self.patch_embed.bias)
         w = _project_spatial_weight(self.patch_embed.weight, self.base_patch, patch, self.cfg.channels)
         return F.linear(patches, w, self.patch_embed.bias)
 
     def _decode(self, x: torch.Tensor, patch: int) -> torch.Tensor:
+        if self.flex and patch == self.cfg.patch_powerful:
+            return self.powerful_patch_out(x)
         if not self.flex or patch == self.base_patch:
             return self.patch_out(x)
         # De-embedding maps hidden to pixels, so project transposed spatial weights.
@@ -167,6 +175,8 @@ def copy_static_to_flex(static: FlexiDiT, flex: FlexiDiT) -> None:
     with torch.no_grad():
         flex.pos_embed.copy_(static.pos_embed)
         flex.patch_embed_id.weight.zero_()
+        flex.powerful_patch_embed.load_state_dict(static.patch_embed.state_dict())
+        flex.powerful_patch_out.load_state_dict(static.patch_out.state_dict())
         # Initialize weak underlying patch-4 weights from patch-2 static weights by bilinear projection.
         w = _project_spatial_weight(static.patch_embed.weight, static.cfg.patch_powerful, flex.cfg.patch_weak, static.cfg.channels)
         flex.patch_embed.weight.copy_(w)

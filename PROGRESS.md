@@ -18,9 +18,18 @@ Smoke-run scores on 64 generated samples:
 
 The smoke run demonstrates `method_runs`, but the reduced-compute quality gap is still too large for `core_claim`.
 
+Longer teacher-alignment run on 512 generated samples:
+
+- `static_dit_100_compute`: MMD 0.0388, spectral distance 0.1949, normalized FLOPs 1.0
+- `flexidit_100_compute`: MMD 0.1285, spectral distance 0.1853, normalized FLOPs 1.0
+- `flexidit_62_compute`: MMD 0.3724, spectral distance 0.4474, normalized FLOPs 0.625
+- `flexidit_44_compute`: MMD 0.4256, spectral distance 0.5884, normalized FLOPs 0.4375
+
+This run is still `method_runs`, not `core_claim`: full-compute FlexiDiT did not preserve the static DiT distribution closely enough, and reduced-compute sampling remains too degraded.
+
 ## Remaining
 
-- Run a longer GPU job with more data, more epochs, and weak-mode teacher alignment.
+- Run another GPU job with exact powerful-path preservation and weak-path teacher distillation.
 - Inspect whether `flexidit_62_compute` preserves quality closely enough to support the compute-saving claim.
 - After a successful run, update milestones and final documentation.
 
@@ -29,6 +38,7 @@ The smoke run demonstrates `method_runs`, but the reduced-compute quality gap is
 - No official FlexiDiT code release was found in the quick search, so this reproduction implements the algorithm from the paper directly.
 - The full ImageNet/DiT-XL and T2I/video experiments are too large for the first core-claim job, so the implementation uses a scaled procedural benchmark.
 - The first smoke configuration intentionally under-trained the model; it was used only to validate the end-to-end pipeline.
+- The first longer run improved the static baseline but showed that the initial projected shared embedding path did not preserve full-compute FlexiDiT quality well enough. The next run uses patch-specific input/output layers for exact powerful-mode preservation.
 
 ## Deviations from Paper
 

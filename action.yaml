@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Longer core-claim attempt: train scaled FlexiDiT with teacher alignment, generate 512 samples, and evaluate compute-quality tradeoff."
+notes: "Core-claim retry with exact patch-2 preservation and weak patch-4 distillation; generate 512 samples and evaluate compute-quality tradeoff."

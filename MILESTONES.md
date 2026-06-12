@@ -14,5 +14,10 @@
 - Trained the scaled static DiT, converted/fine-tuned FlexiDiT, generated full and reduced compute samples, ran the static baseline, and wrote `scoring/scores.json`.
 - Reduced-compute quality is not yet strong enough for `core_claim`, so the next job scales training and adds teacher prediction alignment for the weak patch-size mode.
 
+### [2026-06-12 18:28] - method_runs
+- Longer teacher-alignment job completed successfully and improved the static DiT baseline.
+- The run did not reach `core_claim`: full-compute FlexiDiT drifted from the static model, and reduced-compute samples were still substantially worse.
+- Updated the method so patch-2 inference uses exact copied input/output layers while only the weak patch-4 path is adapted by teacher distillation.
+
 ## Stop Justification
 - Not stopped.
