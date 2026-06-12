@@ -3,34 +3,44 @@
     "synthetic_class_conditioned_generation": {
       "results": {
         "static_dit_100_compute": {
-          "mmd_quality": 0.055741310119628906,
-          "spectral_distance": 0.18087872862815857,
-          "sample_diversity": 14.727760314941406,
+          "mmd_quality": 0.055541038513183594,
+          "spectral_distance": 0.18428927659988403,
+          "sample_diversity": 14.9628324508667,
           "normalized_flops": 1.0
         },
         "flexidit_100_compute": {
-          "mmd_quality": 0.055741310119628906,
-          "spectral_distance": 0.18087872862815857,
-          "sample_diversity": 14.689292907714844,
+          "mmd_quality": 0.055541038513183594,
+          "spectral_distance": 0.18428927659988403,
+          "sample_diversity": 14.982799530029297,
           "normalized_flops": 1.0
         },
         "flexidit_72_compute": {
-          "mmd_quality": 0.10472941398620605,
-          "spectral_distance": 0.2161756455898285,
-          "sample_diversity": 16.84343147277832,
+          "mmd_quality": 0.1066279411315918,
+          "spectral_distance": 0.22027021646499634,
+          "sample_diversity": 17.216875076293945,
           "normalized_flops": 0.71875
         },
         "flexidit_62_compute": {
-          "mmd_quality": 0.12359833717346191,
-          "spectral_distance": 0.2291124165058136,
-          "sample_diversity": 17.65753173828125,
+          "mmd_quality": 0.12746620178222656,
+          "spectral_distance": 0.23381070792675018,
+          "sample_diversity": 17.99945068359375,
           "normalized_flops": 0.625
         },
         "flexidit_44_compute": {
-          "mmd_quality": 0.15236401557922363,
-          "spectral_distance": 0.2547112703323364,
-          "sample_diversity": 19.054061889648438,
+          "mmd_quality": 0.1624150276184082,
+          "spectral_distance": 0.26082944869995117,
+          "sample_diversity": 19.341094970703125,
           "normalized_flops": 0.4375
+        }
+      }
+    },
+    "weak_powerful_prediction_alignment": {
+      "results": {
+        "flexidit_alignment": {
+          "patch2_equivalence_max_abs": 0.0,
+          "weak_powerful_mse_high_noise": 0.05696824938058853,
+          "weak_powerful_mse_low_noise": 0.33395007252693176,
+          "low_to_high_mse_ratio": 5.862038524229648
         }
       }
     }
