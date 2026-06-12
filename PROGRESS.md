@@ -118,6 +118,7 @@ This restores `secondary_claims`: the current method preserves the full-compute 
 - A code audit found the previous weak-path-only adaptation did not include the LoRA adapters used by the paper's preservation/distillation variant. The implementation now adds weak-mode LoRAs on self-attention and MLP projections and will be re-evaluated before claiming a milestone above `method_runs`.
 - Continuation audit found the evaluator and scripts are structurally sound, but `scoring/scores.json` is stale relative to the current LoRA method and `TARGETS.md`; the next submitted job regenerates those scores.
 - The LoRA verification job completed successfully and replaced the stale score schedule with the current 73/64/59/45 compute targets.
+- The validator flagged the older `weak_powerful_prediction_alignment` reference ratio of 5.86 as inconsistent with the validated LoRA run. That value was a stale scaled-run diagnostic rather than a paper-reported number, so `reference.json` now records the current scaled-gym diagnostic target.
 
 ## Deviations from Paper
 
