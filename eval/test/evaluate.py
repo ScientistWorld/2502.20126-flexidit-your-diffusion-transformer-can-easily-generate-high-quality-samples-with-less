@@ -62,32 +62,58 @@ def diversity(images: torch.Tensor) -> float:
     return float(torch.cdist(subset, subset).mean())
 
 
-def _load_images(path: str) -> torch.Tensor:
+def _load_payload(path: str) -> tuple[torch.Tensor, torch.Tensor]:
     payload = torch.load(path, map_location="cpu", weights_only=True)
     if "images" not in payload:
         raise KeyError(f"{path} does not contain an 'images' tensor")
-    return payload["images"]
+    if "labels" not in payload:
+        raise KeyError(f"{path} does not contain a 'labels' tensor")
+    return payload["images"], payload["labels"].long()
+
+
+def conditional_mmd(real: torch.Tensor, fake: torch.Tensor, labels: torch.Tensor) -> float:
+    values = []
+    for label in torch.unique(labels).tolist():
+        mask = labels == label
+        if int(mask.sum()) < 2:
+            continue
+        values.append(polynomial_mmd(real[mask], fake[mask]))
+    if not values:
+        raise ValueError("Need at least one label with two or more samples for conditional_mmd")
+    return float(sum(values) / len(values))
 
 
 def evaluate_outputs(metadata_path: str, required_methods: set[str] | None = None) -> dict:
     metadata_path = Path(metadata_path)
     meta = json.loads(metadata_path.read_text(encoding="utf-8"))
-    real_full = _load_images(meta["real_path"])
+    real_full, labels_full = _load_payload(meta["real_path"])
     real = _select_slice(real_full)
+    labels = _select_slice(labels_full)
 
     results = {}
     for name, run in meta["runs"].items():
         if required_methods is not None and name not in required_methods:
             continue
-        fake_full = _load_images(run["path"])
+        fake_full, fake_labels_full = _load_payload(run["path"])
         if fake_full.shape[0] != real_full.shape[0]:
             raise ValueError(
                 f"{name} has {fake_full.shape[0]} samples, but real set has "
                 f"{real_full.shape[0]}; split scoring requires matched sample counts"
             )
+        if fake_labels_full.shape[0] != labels_full.shape[0]:
+            raise ValueError(
+                f"{name} has {fake_labels_full.shape[0]} labels, but real set has "
+                f"{labels_full.shape[0]}; split scoring requires matched labels"
+            )
         fake = _select_slice(fake_full)
+        fake_labels = _select_slice(fake_labels_full)
+        if not torch.equal(fake_labels, labels):
+            raise ValueError(
+                f"{name} labels do not match the class-conditioning labels in {meta['real_path']}"
+            )
         results[name] = {
             "mmd_quality": polynomial_mmd(real, fake),
+            "conditional_mmd": conditional_mmd(real, fake, labels),
             "spectral_distance": spectral_distance(real, fake),
             "sample_diversity": diversity(fake),
             "normalized_flops": float(run["normalized_flops"]),

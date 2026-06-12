@@ -5,8 +5,8 @@
       "weight": 0.30,
       "primary_metric": "fid",
       "metrics": {
-        "fid": {"higher_is_better": false, "coefficient": -1.0},
-        "normalized_flops": {"higher_is_better": false, "coefficient": -0.7}
+        "fid": {"higher_is_better": false, "coefficient": -1.0, "description": "Distribution quality of generated ImageNet samples."},
+        "normalized_flops": {"higher_is_better": false, "coefficient": -0.7, "description": "Machine-independent denoising compute relative to the full static model."}
       },
       "results": {
         "static_dit_100_compute": {"type": "baseline", "fid": 2.27, "normalized_flops": 1.0},
@@ -19,10 +19,10 @@
       "weight": 0.30,
       "primary_metric": "fid",
       "metrics": {
-        "fid": {"higher_is_better": false, "coefficient": -1.0},
-        "clip_score": {"higher_is_better": true, "coefficient": 0.4},
-        "vqa_score": {"higher_is_better": true, "coefficient": 0.4},
-        "normalized_flops": {"higher_is_better": false, "coefficient": -0.7}
+        "fid": {"higher_is_better": false, "coefficient": -1.0, "description": "Distribution quality of generated COCO-caption samples."},
+        "clip_score": {"higher_is_better": true, "coefficient": 0.4, "description": "Image-text alignment under a CLIP scorer."},
+        "vqa_score": {"higher_is_better": true, "coefficient": 0.4, "description": "Caption faithfulness estimated by a visual question-answering scorer."},
+        "normalized_flops": {"higher_is_better": false, "coefficient": -0.7, "description": "Machine-independent denoising compute relative to the full model."}
       },
       "results": {
         "t2i_transformer_100_compute": {"type": "baseline", "fid": 14.75, "clip_score": 25.60, "vqa_score": 63.29, "normalized_flops": 1.0},
@@ -36,10 +36,11 @@
       "weight": 0.30,
       "primary_metric": "mmd_quality",
       "metrics": {
-        "mmd_quality": {"higher_is_better": false, "coefficient": -1.0},
-        "spectral_distance": {"higher_is_better": false, "coefficient": -0.5},
-        "sample_diversity": {"higher_is_better": true, "coefficient": 0.2},
-        "normalized_flops": {"higher_is_better": false, "coefficient": -0.7}
+        "mmd_quality": {"higher_is_better": false, "coefficient": -1.0, "description": "Global kernel distance between generated and target procedural image distributions."},
+        "conditional_mmd": {"higher_is_better": false, "coefficient": -0.6, "description": "Average per-class kernel distance, catching methods that match global statistics while ignoring class conditioning."},
+        "spectral_distance": {"higher_is_better": false, "coefficient": -0.5, "description": "Fourier-magnitude distance that catches texture and frequency shortcuts missed by pooled image features."},
+        "sample_diversity": {"higher_is_better": true, "coefficient": 0.2, "description": "Pairwise sample spread used as a guardrail against collapse."},
+        "normalized_flops": {"higher_is_better": false, "coefficient": -0.7, "description": "Machine-independent denoising compute relative to the full static model."}
       },
       "results": {
         "static_dit_100_compute": {"type": "baseline", "mmd_quality": 0.0, "spectral_distance": 0.0, "sample_diversity": 1.0, "normalized_flops": 1.0},
@@ -58,10 +59,10 @@
       "weight": 0.10,
       "primary_metric": "low_to_high_mse_ratio",
       "metrics": {
-        "patch2_equivalence_max_abs": {"higher_is_better": false, "coefficient": -1.0},
-        "weak_powerful_mse_high_noise": {"higher_is_better": false, "coefficient": -0.5},
-        "weak_powerful_mse_low_noise": {"higher_is_better": false, "coefficient": -0.2},
-        "low_to_high_mse_ratio": {"higher_is_better": true, "coefficient": 0.8}
+        "patch2_equivalence_max_abs": {"higher_is_better": false, "coefficient": -1.0, "description": "Maximum absolute mismatch between the static patch-2 model and the preserved full-compute flexible mode."},
+        "weak_powerful_mse_high_noise": {"higher_is_better": false, "coefficient": -0.5, "description": "Prediction mismatch between weak and powerful modes on early high-noise denoising states."},
+        "weak_powerful_mse_low_noise": {"higher_is_better": false, "coefficient": -0.2, "description": "Prediction mismatch between weak and powerful modes on late low-noise denoising states."},
+        "low_to_high_mse_ratio": {"higher_is_better": true, "coefficient": 0.8, "description": "Ratio of late-step to early-step disagreement, testing whether cheap weak steps are better aligned early in denoising."}
       },
       "results": {
         "flexidit_alignment": {
