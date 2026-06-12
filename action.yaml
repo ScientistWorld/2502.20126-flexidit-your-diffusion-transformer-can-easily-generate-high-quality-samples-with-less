@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Run the updated preservation-style FlexiDiT with weak-mode LoRA adapters; evaluate 100%, 73%, 64%, 59%, and 45% normalized-FLOP schedules."
+milestone: core_claim_plus
+notes: "Audit passed for the reset core_claim_plus milestone; run the current preservation-style FlexiDiT with weak-mode LoRA adapters and regenerate scores for the 100%, 73%, 64%, 59%, and 45% normalized-FLOP schedules."

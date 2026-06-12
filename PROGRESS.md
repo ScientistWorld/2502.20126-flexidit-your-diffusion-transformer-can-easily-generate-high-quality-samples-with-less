@@ -6,7 +6,8 @@
 - Implemented a scaled FlexiDiT reproduction for a procedural class-conditioned image benchmark.
 - Added method, baseline, and evaluation scripts. Evaluation reads saved image artifacts and metadata only.
 - Completed earlier GPU smoke and longer runs of the scaled method end-to-end.
-- After audit, the preservation-style reproduction is being strengthened with weak-mode LoRA adapters to match the paper's Sec. 3.2 route more closely before reclaiming `core_claim`.
+- Audit confirmed the previous preserved patch-path and scheduler diagnostic runs support the reset `core_claim_plus` milestone.
+- The current preservation-style implementation has been strengthened with weak-mode LoRA adapters to match the paper's Sec. 3.2 route more closely; a fresh job is queued to regenerate scores for that current code path.
 
 ## Results
 
@@ -84,7 +85,7 @@ This supports `secondary_claims` in the scaled reproduction: the weak patch mode
 
 ## Remaining
 
-- Run the updated LoRA-based FlexiDiT job with 24 base epochs and 48 weak-adapter epochs, then inspect whether the 59% and 45% compute settings preserve quality closely enough for `core_claim`.
+- Run the updated LoRA-based FlexiDiT job with 24 base epochs and 48 weak-adapter epochs, then inspect whether the 73%, 64%, 59%, and 45% compute settings preserve quality closely enough to restore `secondary_claims` or advance further.
 - Full-scale ImageNet DiT-XL/2, text-to-image, and video experiments from the paper are not reproduced, so milestones above `secondary_claims` remain open.
 - Future improvements can reduce the remaining MMD/spectral gap at 62% and 44% compute while respecting the fixed scaled benchmark constraints.
 
@@ -100,6 +101,7 @@ This supports `secondary_claims` in the scaled reproduction: the weak patch mode
 - The final high-noise weak-path run improved all reduced-compute settings and added an intermediate 72% compute point.
 - The secondary diagnostic job completed successfully and confirmed the expected high-noise/low-noise prediction-alignment pattern.
 - A code audit found the previous weak-path-only adaptation did not include the LoRA adapters used by the paper's preservation/distillation variant. The implementation now adds weak-mode LoRAs on self-attention and MLP projections and will be re-evaluated before claiming a milestone above `method_runs`.
+- Continuation audit found the evaluator and scripts are structurally sound, but `scoring/scores.json` is stale relative to the current LoRA method and `TARGETS.md`; the next submitted job regenerates those scores.
 
 ## Deviations from Paper
 
