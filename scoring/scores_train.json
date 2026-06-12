@@ -1,0 +1,60 @@
+{
+  "experiments": {
+    "synthetic_class_conditioned_generation": {
+      "results": {
+        "flexidit_100_compute": {
+          "mmd_quality": 0.06386208534240723,
+          "conditional_mmd": 0.07397764921188354,
+          "spectral_distance": 0.19894467294216156,
+          "sample_diversity": 15.443130493164062,
+          "normalized_flops": 1.0
+        },
+        "flexidit_73_compute": {
+          "mmd_quality": 0.0678548812866211,
+          "conditional_mmd": 0.07729995250701904,
+          "spectral_distance": 0.19928498566150665,
+          "sample_diversity": 15.1731595993042,
+          "normalized_flops": 0.7265625
+        },
+        "flexidit_64_compute": {
+          "mmd_quality": 0.06758332252502441,
+          "conditional_mmd": 0.07719016075134277,
+          "spectral_distance": 0.19834184646606445,
+          "sample_diversity": 14.983224868774414,
+          "normalized_flops": 0.6354166666666666
+        },
+        "flexidit_59_compute": {
+          "mmd_quality": 0.06620144844055176,
+          "conditional_mmd": 0.0760154128074646,
+          "spectral_distance": 0.19706720113754272,
+          "sample_diversity": 14.839774131774902,
+          "normalized_flops": 0.58984375
+        },
+        "flexidit_45_compute": {
+          "mmd_quality": 0.05780744552612305,
+          "conditional_mmd": 0.06885349750518799,
+          "spectral_distance": 0.18853804469108582,
+          "sample_diversity": 14.229238510131836,
+          "normalized_flops": 0.453125
+        },
+        "static_dit_100_compute": {
+          "mmd_quality": 0.06386208534240723,
+          "conditional_mmd": 0.07397764921188354,
+          "spectral_distance": 0.19894467294216156,
+          "sample_diversity": 15.443130493164062,
+          "normalized_flops": 1.0
+        }
+      }
+    },
+    "weak_powerful_prediction_alignment": {
+      "results": {
+        "flexidit_alignment": {
+          "patch2_equivalence_max_abs": 0.0,
+          "weak_powerful_mse_high_noise": 0.02253950573503971,
+          "weak_powerful_mse_low_noise": 0.3224322199821472,
+          "low_to_high_mse_ratio": 14.305203662070417
+        }
+      }
+    }
+  }
+}
