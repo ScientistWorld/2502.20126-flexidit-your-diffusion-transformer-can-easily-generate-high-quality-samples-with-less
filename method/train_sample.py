@@ -15,7 +15,11 @@ def train_epoch(model, loader, diffusion, opt, cfg, device, flex: bool, teacher=
     total = 0.0
     for x0, labels in loader:
         x0, labels = x0.to(device), labels.to(device)
-        t = torch.randint(0, cfg.timesteps, (x0.shape[0],), device=device)
+        if teacher is not None:
+            # Weak patches are used for the early reverse process, i.e. high-noise timesteps.
+            t = torch.randint(cfg.timesteps // 4, cfg.timesteps, (x0.shape[0],), device=device)
+        else:
+            t = torch.randint(0, cfg.timesteps, (x0.shape[0],), device=device)
         noise = torch.randn_like(x0)
         xt = diffusion.q_sample(x0, t, noise)
         patch = cfg.patch_weak if teacher is not None else (cfg.patch_weak if flex and torch.rand(()) < 0.5 else cfg.patch_powerful)
@@ -23,7 +27,7 @@ def train_epoch(model, loader, diffusion, opt, cfg, device, flex: bool, teacher=
         if teacher is not None:
             with torch.no_grad():
                 teacher_pred = teacher(xt, t, labels, cfg.patch_powerful)
-            loss = F.mse_loss(pred, teacher_pred) + 0.25 * F.mse_loss(pred, noise)
+            loss = F.mse_loss(pred, teacher_pred) + 0.5 * F.mse_loss(pred, noise)
         else:
             loss = F.mse_loss(pred, noise)
         opt.zero_grad(set_to_none=True)
@@ -59,7 +63,12 @@ def generate_artifacts(model, diffusion, cfg, out_dir, device, sample_count):
     labels = labels.to(device)
     model.eval()
     runs = {}
-    for name, weak_steps in [("flexidit_100_compute", 0), ("flexidit_62_compute", cfg.timesteps // 2), ("flexidit_44_compute", int(cfg.timesteps * 0.75))]:
+    for name, weak_steps in [
+        ("flexidit_100_compute", 0),
+        ("flexidit_72_compute", int(cfg.timesteps * 0.375)),
+        ("flexidit_62_compute", cfg.timesteps // 2),
+        ("flexidit_44_compute", int(cfg.timesteps * 0.75)),
+    ]:
         torch.manual_seed(4242)
         imgs = diffusion.sample(model, labels, weak_steps, cfg.patch_weak, cfg.patch_powerful).cpu()
         path = out / f"{name}.pt"

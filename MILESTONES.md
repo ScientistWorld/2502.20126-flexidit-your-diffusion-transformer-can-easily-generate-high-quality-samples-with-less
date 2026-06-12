@@ -29,5 +29,10 @@
 - Fixed the preservation bug by copying the static model's learned patch-id embedding into FlexiDiT and freezing it during weak-path adaptation.
 - Increased weak-path adaptation epochs for the next core-claim retry.
 
+### [2026-06-12 18:56] - method_runs
+- Patch-id-preserved job completed with `patch2_equivalence_max_abs=0.0000`, so full-compute FlexiDiT now exactly preserves the static DiT path.
+- Reduced-compute quality improved substantially (`flexidit_62_compute` MMD 0.1484 vs static 0.0551), but the gap is still too large for a robust `core_claim`.
+- Updated the next run to train weak patch-4 on high-noise timesteps and evaluate an additional 72% compute point.
+
 ## Stop Justification
 - Not stopped.

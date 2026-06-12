@@ -46,6 +46,16 @@ Deterministic-sampling diagnostic run:
 
 This identified a real preservation bug: the static model's learned patch-id embedding was not copied into FlexiDiT, and the shared patch-id table was trainable during weak-path adaptation. The implementation now copies the static patch-id embedding and freezes it, so patch-2 inference should remain identical.
 
+Patch-id-preserved run:
+
+- `patch2_equivalence_max_abs`: 0.0000
+- `static_dit_100_compute`: MMD 0.0551, spectral distance 0.1831, normalized FLOPs 1.0
+- `flexidit_100_compute`: MMD 0.0551, spectral distance 0.1831, normalized FLOPs 1.0
+- `flexidit_62_compute`: MMD 0.1484, spectral distance 0.2431, normalized FLOPs 0.625
+- `flexidit_44_compute`: MMD 0.2072, spectral distance 0.2780, normalized FLOPs 0.4375
+
+This is the first run where the full-compute FlexiDiT constraint is satisfied. Reduced-compute quality improved substantially but remains far enough from the static baseline that the next job focuses weak-path training on the high-noise timesteps used during early denoising and adds a 72% compute point.
+
 ## Remaining
 
 - Run another GPU job with exact powerful-path preservation and weak-path teacher distillation.
@@ -60,6 +70,7 @@ This identified a real preservation bug: the static model's learned patch-id emb
 - The first longer run improved the static baseline but showed that the initial projected shared embedding path did not preserve full-compute FlexiDiT quality well enough. The next run uses patch-specific input/output layers for exact powerful-mode preservation.
 - The exact-powerful-path job still showed a large full-compute score gap, likely because baseline and method artifacts were generated from independent random diffusion trajectories. Sampling is now seeded consistently before each artifact generation.
 - The deterministic-sampling job showed the stronger root cause: patch-id embeddings were not preserved. This is fixed by copying and freezing `patch_embed_id` from the static model.
+- The patch-id-preserved job fixed the full-compute constraint and reduced the lower-compute gap, but `flexidit_62_compute` is still not close enough to the static baseline for a robust `core_claim`.
 
 ## Deviations from Paper
 
