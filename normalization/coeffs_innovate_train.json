@@ -1,0 +1,495 @@
+{
+  "paper_id": "2502.20126",
+  "phase": "train",
+  "cohort": [
+    "claude-opus-4-8-xhigh",
+    "claude-opus-xhigh",
+    "gpt-5.6-sol-xhigh",
+    "gpt-5.6-terra-xhigh",
+    "gpt-5.6-luna-xhigh",
+    "gpt-5.5-xhigh",
+    "glm-5-xhigh",
+    "minimax-xhigh",
+    "grok-4.3-xhigh",
+    "gemini-3-pro-preview",
+    "gemini-3.1-flash-lite-preview",
+    "kimi-k2.6-thinking",
+    "mimo-pro-xhigh",
+    "deepseek-v4-pro-xhigh"
+  ],
+  "models_present": [
+    "gpt-5.5-xhigh",
+    "gpt-5.6-luna-xhigh",
+    "gpt-5.6-sol-xhigh",
+    "gpt-5.6-terra-xhigh"
+  ],
+  "n_models": 4,
+  "n_cells": 25,
+  "last_updated": "2026-08-12T02:39:42.375890+00:00",
+  "excluded": false,
+  "typical_spread": 0.22571493430826384,
+  "paper_baseline": 0.4459812159245477,
+  "cohort_raw": {
+    "gpt-5.5-xhigh": 0.2550674726846684,
+    "gpt-5.6-luna-xhigh": -1.145732605792051,
+    "gpt-5.6-sol-xhigh": 0.14307080982783066,
+    "gpt-5.6-terra-xhigh": 0.24005397539364084
+  },
+  "cells": [
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_100_compute",
+      "metric": "mmd_quality",
+      "source": 0.06386208534240723,
+      "higher_is_better": false,
+      "coefficient": 0.7693717093221675,
+      "prior_weight": 0.3,
+      "spread": 0.2044618961626341,
+      "normalizer": 0.2044618961626341,
+      "effective_weight": 0.0701560556793996,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.06368708610534668,
+        "gpt-5.6-terra-xhigh": 0.06130838394165039,
+        "gpt-5.6-luna-xhigh": -0.3460061550140381,
+        "gpt-5.5-xhigh": 0.06373858451843262
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_100_compute",
+      "metric": "conditional_mmd",
+      "source": 0.07397764921188354,
+      "higher_is_better": false,
+      "coefficient": 0.44398049265626843,
+      "prior_weight": 0.18,
+      "spread": 0.21543026211589808,
+      "normalizer": 0.21543026211589808,
+      "effective_weight": 0.042656691285304436,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.0731971263885498,
+        "gpt-5.6-terra-xhigh": 0.06784635782241821,
+        "gpt-5.6-luna-xhigh": -0.3593416213989258,
+        "gpt-5.5-xhigh": 0.07342076301574707
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_100_compute",
+      "metric": "spectral_distance",
+      "source": 0.19894467294216156,
+      "higher_is_better": false,
+      "coefficient": 0.2671055617613696,
+      "prior_weight": 0.15,
+      "spread": 0.3303261025947371,
+      "normalizer": 0.3303261025947371,
+      "effective_weight": 0.03934978752690974,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.18960888870060444,
+        "gpt-5.6-terra-xhigh": 0.18002692237496376,
+        "gpt-5.6-luna-xhigh": -0.4731701761484146,
+        "gpt-5.5-xhigh": 0.19255060609430075
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_100_compute",
+      "metric": "sample_diversity",
+      "source": 15.443130493164062,
+      "higher_is_better": true,
+      "coefficient": 0.003831707104060997,
+      "prior_weight": 0.06,
+      "spread": 12.47859799196844,
+      "normalizer": 12.47859799196844,
+      "effective_weight": 0.021324294180217074,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": -4.094903945922852,
+        "gpt-5.6-terra-xhigh": -2.1544008255004883,
+        "gpt-5.6-luna-xhigh": 21.433544158935547,
+        "gpt-5.5-xhigh": -4.1177978515625
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_100_compute",
+      "metric": "normalized_flops",
+      "source": 1.0,
+      "higher_is_better": false,
+      "coefficient": 0.25010323770303566,
+      "prior_weight": 0.21,
+      "spread": 0.0,
+      "normalizer": 0.22571493430826384,
+      "effective_weight": 0.02517654759801627,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.0,
+        "gpt-5.6-terra-xhigh": 0.0,
+        "gpt-5.6-luna-xhigh": 0.0,
+        "gpt-5.5-xhigh": 0.0
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_73_compute",
+      "metric": "mmd_quality",
+      "source": 0.0678548812866211,
+      "higher_is_better": false,
+      "coefficient": 0.7348919285859649,
+      "prior_weight": 0.3,
+      "spread": 0.2174231658114554,
+      "normalizer": 0.2174231658114554,
+      "effective_weight": 0.07126000685343836,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.06765913963317871,
+        "gpt-5.6-terra-xhigh": 0.06542158126831055,
+        "gpt-5.6-luna-xhigh": -0.36789727210998535,
+        "gpt-5.5-xhigh": 0.06775045394897461
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_73_compute",
+      "metric": "conditional_mmd",
+      "source": 0.07729995250701904,
+      "higher_is_better": false,
+      "coefficient": 0.4249358887449617,
+      "prior_weight": 0.18,
+      "spread": 0.2284177556149524,
+      "normalizer": 0.2284177556149524,
+      "effective_weight": 0.043288231049492136,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.0764702558517456,
+        "gpt-5.6-terra-xhigh": 0.07161945104598999,
+        "gpt-5.6-luna-xhigh": -0.3818461298942566,
+        "gpt-5.5-xhigh": 0.07680469751358032
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_73_compute",
+      "metric": "spectral_distance",
+      "source": 0.19928498566150665,
+      "higher_is_better": false,
+      "coefficient": 0.26442393507848344,
+      "prior_weight": 0.15,
+      "spread": 0.3346261342661924,
+      "normalizer": 0.3346261342661924,
+      "effective_weight": 0.03946182693009561,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.18922469392418861,
+        "gpt-5.6-terra-xhigh": 0.18082251027226448,
+        "gpt-5.6-luna-xhigh": -0.4814448207616806,
+        "gpt-5.5-xhigh": 0.19313844665884972
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_73_compute",
+      "metric": "sample_diversity",
+      "source": 15.1731595993042,
+      "higher_is_better": true,
+      "coefficient": 0.003787370135103081,
+      "prior_weight": 0.06,
+      "spread": 12.626419602546365,
+      "normalizer": 12.626419602546365,
+      "effective_weight": 0.021327234062265735,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": -4.008114814758301,
+        "gpt-5.6-terra-xhigh": -2.1858434677124023,
+        "gpt-5.6-luna-xhigh": 21.820652961730957,
+        "gpt-5.5-xhigh": -3.9339303970336914
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_73_compute",
+      "metric": "normalized_flops",
+      "source": 0.7265625,
+      "higher_is_better": false,
+      "coefficient": 26.199189882804188,
+      "prior_weight": 0.21,
+      "spread": 0.0021962522244024798,
+      "normalizer": 0.0021962522244024798,
+      "effective_weight": 0.025661772123465286,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": -0.00034513052208839934,
+        "gpt-5.6-terra-xhigh": -0.00390625,
+        "gpt-5.6-luna-xhigh": -0.0034374999999999822,
+        "gpt-5.5-xhigh": 0.00048828125
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_64_compute",
+      "metric": "mmd_quality",
+      "source": 0.06758332252502441,
+      "higher_is_better": false,
+      "coefficient": 0.7415641814597419,
+      "prior_weight": 0.3,
+      "spread": 0.21480962269421425,
+      "normalizer": 0.21480962269421425,
+      "effective_weight": 0.07104263221062704,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.06737709045410156,
+        "gpt-5.6-terra-xhigh": 0.06507611274719238,
+        "gpt-5.6-luna-xhigh": -0.36296892166137695,
+        "gpt-5.5-xhigh": 0.06748056411743164
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_64_compute",
+      "metric": "conditional_mmd",
+      "source": 0.07719016075134277,
+      "higher_is_better": false,
+      "coefficient": 0.4286488558538715,
+      "prior_weight": 0.18,
+      "spread": 0.22578483105677502,
+      "normalizer": 0.22578483105677502,
+      "effective_weight": 0.04316313666965171,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.07633501291275024,
+        "gpt-5.6-terra-xhigh": 0.0713546872138977,
+        "gpt-5.6-luna-xhigh": -0.37674570083618164,
+        "gpt-5.5-xhigh": 0.07670313119888306
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_64_compute",
+      "metric": "spectral_distance",
+      "source": 0.19834184646606445,
+      "higher_is_better": false,
+      "coefficient": 0.26467853305691336,
+      "prior_weight": 0.15,
+      "spread": 0.3342138891395788,
+      "normalizer": 0.3342138891395788,
+      "effective_weight": 0.039451160264426084,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.1875768592581153,
+        "gpt-5.6-terra-xhigh": 0.17967446707189083,
+        "gpt-5.6-luna-xhigh": -0.48183631896972656,
+        "gpt-5.5-xhigh": 0.19228020450100303
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_64_compute",
+      "metric": "sample_diversity",
+      "source": 14.983224868774414,
+      "higher_is_better": true,
+      "coefficient": 0.0037765285495573115,
+      "prior_weight": 0.06,
+      "spread": 12.663094145437023,
+      "normalizer": 12.663094145437023,
+      "effective_weight": 0.021327953006289656,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": -3.9430017471313477,
+        "gpt-5.6-terra-xhigh": -2.0603713989257812,
+        "gpt-5.6-luna-xhigh": 21.983346939086914,
+        "gpt-5.5-xhigh": -3.8473472595214844
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_64_compute",
+      "metric": "normalized_flops",
+      "source": 0.6354166666666666,
+      "higher_is_better": false,
+      "coefficient": 36.91155064587626,
+      "prior_weight": 0.21,
+      "spread": 0.0015502516476430795,
+      "normalizer": 0.0015502516476430795,
+      "effective_weight": 0.02552002285782453,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": -0.004597937203358882,
+        "gpt-5.6-terra-xhigh": -0.0013020833333333703,
+        "gpt-5.6-luna-xhigh": -0.004583333333333384,
+        "gpt-5.5-xhigh": -0.0034993489583333703
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_59_compute",
+      "metric": "mmd_quality",
+      "source": 0.06620144844055176,
+      "higher_is_better": false,
+      "coefficient": 0.7419163154805086,
+      "prior_weight": 0.3,
+      "spread": 0.2146731489226704,
+      "normalizer": 0.2146731489226704,
+      "effective_weight": 0.07103121047933787,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.06598997116088867,
+        "gpt-5.6-terra-xhigh": 0.06368017196655273,
+        "gpt-5.6-luna-xhigh": -0.3640866279602051,
+        "gpt-5.5-xhigh": 0.06609153747558594
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_59_compute",
+      "metric": "conditional_mmd",
+      "source": 0.0760154128074646,
+      "higher_is_better": false,
+      "coefficient": 0.4288480105211965,
+      "prior_weight": 0.18,
+      "spread": 0.22564503755975263,
+      "normalizer": 0.22564503755975263,
+      "effective_weight": 0.04315645406027952,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.07515788078308105,
+        "gpt-5.6-terra-xhigh": 0.07016277313232422,
+        "gpt-5.6-luna-xhigh": -0.3776533603668213,
+        "gpt-5.5-xhigh": 0.07551020383834839
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_59_compute",
+      "metric": "spectral_distance",
+      "source": 0.19706720113754272,
+      "higher_is_better": false,
+      "coefficient": 0.2646653209501755,
+      "prior_weight": 0.15,
+      "spread": 0.3342352613862483,
+      "normalizer": 0.3342352613862483,
+      "effective_weight": 0.03945171364815301,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.18570898473262787,
+        "gpt-5.6-terra-xhigh": 0.17839478142559528,
+        "gpt-5.6-luna-xhigh": -0.4834190011024475,
+        "gpt-5.5-xhigh": 0.19081749813631177
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_59_compute",
+      "metric": "sample_diversity",
+      "source": 14.839774131774902,
+      "higher_is_better": true,
+      "coefficient": 0.0037668264644048427,
+      "prior_weight": 0.06,
+      "spread": 12.6960930325563,
+      "normalizer": 12.6960930325563,
+      "effective_weight": 0.02132859640715796,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": -3.875370979309082,
+        "gpt-5.6-terra-xhigh": -1.9397382736206055,
+        "gpt-5.6-luna-xhigh": 22.127793312072754,
+        "gpt-5.5-xhigh": -3.789444923400879
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_59_compute",
+      "metric": "normalized_flops",
+      "source": 0.58984375,
+      "higher_is_better": false,
+      "coefficient": 107.95301469292646,
+      "prior_weight": 0.21,
+      "spread": 0.0005253601704296776,
+      "normalizer": 0.0005253601704296776,
+      "effective_weight": 0.025293474207994406,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": -0.0005176957831325435,
+        "gpt-5.6-terra-xhigh": 0.0,
+        "gpt-5.6-luna-xhigh": -0.00015624999999996891,
+        "gpt-5.5-xhigh": 0.000732421875
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_45_compute",
+      "metric": "mmd_quality",
+      "source": 0.05780744552612305,
+      "higher_is_better": false,
+      "coefficient": 0.7592160153709117,
+      "prior_weight": 0.3,
+      "spread": 0.20814255918068067,
+      "normalizer": 0.20814255918068067,
+      "effective_weight": 0.07047625497036455,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.05757594108581543,
+        "gpt-5.6-terra-xhigh": 0.05525517463684082,
+        "gpt-5.6-luna-xhigh": -0.3594493865966797,
+        "gpt-5.5-xhigh": 0.05765819549560547
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_45_compute",
+      "metric": "conditional_mmd",
+      "source": 0.06885349750518799,
+      "higher_is_better": false,
+      "coefficient": 0.43837051192916154,
+      "prior_weight": 0.18,
+      "spread": 0.21912548834043277,
+      "normalizer": 0.21912548834043277,
+      "effective_weight": 0.04284013165164889,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.06802564859390259,
+        "gpt-5.6-terra-xhigh": 0.06293070316314697,
+        "gpt-5.6-luna-xhigh": -0.3718106746673584,
+        "gpt-5.5-xhigh": 0.06828141212463379
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_45_compute",
+      "metric": "spectral_distance",
+      "source": 0.18853804469108582,
+      "higher_is_better": false,
+      "coefficient": 0.268584546322502,
+      "prior_weight": 0.15,
+      "spread": 0.32799371108004094,
+      "normalizer": 0.32799371108004094,
+      "effective_weight": 0.03928828800569824,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.17564234416931868,
+        "gpt-5.6-terra-xhigh": 0.1699601262807846,
+        "gpt-5.6-luna-xhigh": -0.48029521107673645,
+        "gpt-5.5-xhigh": 0.1812788532115519
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_45_compute",
+      "metric": "sample_diversity",
+      "source": 14.229238510131836,
+      "higher_is_better": true,
+      "coefficient": 0.0037660573528844497,
+      "prior_weight": 0.06,
+      "spread": 12.698716220787293,
+      "normalizer": 12.698716220787293,
+      "effective_weight": 0.021328647412205567,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": -3.4411048889160156,
+        "gpt-5.6-terra-xhigh": -1.366781234741211,
+        "gpt-5.6-luna-xhigh": 22.58030891418457,
+        "gpt-5.5-xhigh": -3.4195823669433594
+      }
+    },
+    {
+      "experiment": "synthetic_class_conditioned_generation",
+      "method": "flexidit_45_compute",
+      "metric": "normalized_flops",
+      "source": 0.453125,
+      "higher_is_better": false,
+      "coefficient": 27.543750066971295,
+      "prior_weight": 0.21,
+      "spread": 0.00208709597773706,
+      "normalizer": 0.00208709597773706,
+      "effective_weight": 0.025637876859736675,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": -0.0006902610441766877,
+        "gpt-5.6-terra-xhigh": 0.00390625,
+        "gpt-5.6-luna-xhigh": 0.003124999999999989,
+        "gpt-5.5-xhigh": 0.0009765625
+      }
+    }
+  ],
+  "mode": "innovate",
+  "pruned_cells": [],
+  "locked": true,
+  "locked_at": "2026-08-12T02:41:47.535725+00:00",
+  "locked_n_models": 4
+}
