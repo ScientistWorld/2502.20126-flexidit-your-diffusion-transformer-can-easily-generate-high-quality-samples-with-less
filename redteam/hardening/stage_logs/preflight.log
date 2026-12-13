@@ -1,0 +1,78 @@
+torch 2.4.1+cu121 torchvision 0.19.1+cu121 cuda True gpus 4
+  gpu 0 NVIDIA H200
+  gpu 1 NVIDIA H200
+  gpu 2 NVIDIA H200
+  gpu 3 NVIDIA H200
+ok: eval/train/flexdit.py == data/flexdit.py
+ok: eval/test/flexdit.py == data/flexdit.py
+ok: inception checksum
+ok: train reference set shape
+ok: test reference set shape
+GFLOPs/call p2 3.768  p4r8 ratio 0.2342  p8r4 ratio 0.0577
+ok: weak_first budget_70 cost 0.6937 {2: 60, 4: 40}
+ok: weak_first budget_65 cost 0.6477 {2: 54, 4: 46}
+ok: weak_first budget_60 cost 0.5941 {2: 47, 4: 53}
+ok: weak_last budget_70 cost 0.6937 {2: 60, 4: 40}
+ok: weak_last budget_65 cost 0.6477 {2: 54, 4: 46}
+ok: weak_last budget_60 cost 0.5941 {2: 47, 4: 53}
+ok: all_weak budget_70 cost 0.2342 {4: 100}
+ok: all_weak budget_65 cost 0.2342 {4: 100}
+ok: all_weak budget_60 cost 0.2342 {4: 100}
+ok: coarse_to_fine budget_70 cost 0.6985 {8: 32, 2: 68}
+ok: coarse_to_fine budget_65 cost 0.6490 {8: 34, 2: 62, 4: 4}
+ok: coarse_to_fine budget_60 cost 0.5995 {8: 36, 2: 56, 4: 8}
+ok: forward p=2
+ok: PI-resize embedding preserved for p=4
+ok: de-embedding consistent with pre-trained output for p=4
+ok: forward p=4
+ok: PI-resize embedding preserved for p=8
+ok: de-embedding consistent with pre-trained output for p=8
+ok: forward p=8
+ok: sampler output finite and in [-1,1]
+ok: 100 distinct timesteps 999..0
+ok: schedule reaches noise (alpha_bar_T=4.04e-05)
+ok: submission loads (added 2.95%)
+ok: budget overrun rejected by both evaluators
+ok: backbone override rejected by both evaluators
+ok: parameter cap enforced by both evaluators
+toy digest 72658cd8c2ee7557
+ok: inception features shape
+ok: train/test inception features agree
+ok: FID(x, x) ~ 0 (0.00e+00)
+ok: both FID implementations agree (68.249)
+step 2 loss 0.00000 lr 3.00e-04 it/s 1.79
+step 4 loss 0.00000 lr 3.00e-04 it/s 3.16
+saved /home/user/tmp/preflight/tmpqyhh8k7g/pt/bb.pt digest 93a03f566504115a0d2a5415ea9d19350a87f0f79a21957e04dbdf1e9189cf91
+ok: pre-training loop runs
+{"step": 2, "lr": 0.0008, "seconds": 0.2, "distill_loss_p4": 0.17673242837190628, "distill_loss_p8": 0.17033258825540543}
+{"step": 4, "lr": 0.0008, "seconds": 0.3, "distill_loss_p4": 0.07881235331296921, "distill_loss_p8": 0.07361751794815063}
+  budget_70: {'normalized_flops': 0.6984778071518019, 'patch_counts': {'2': 68, '8': 32}}
+  budget_65: {'normalized_flops': 0.6489995825796577, 'patch_counts': {'2': 62, '4': 4, '8': 34}}
+  budget_60: {'normalized_flops': 0.5995213580075136, 'patch_counts': {'2': 56, '4': 8, '8': 36}}
+saved /home/user/tmp/preflight/tmpqyhh8k7g/checkpoints/main/modes.pt (517360 params, 5.31% of backbone)
+ok: method training writes modes + plans
+  budget_70: {'normalized_flops': 0.6936691248086824, 'patch_counts': {'2': 60, '4': 40}}
+  budget_65: {'normalized_flops': 0.6477194935299847, 'patch_counts': {'2': 54, '4': 46}}
+  budget_60: {'normalized_flops': 0.5941115903715041, 'patch_counts': {'2': 47, '4': 53}}
+ok: re-planning works
+[main] budget_70: flops 0.6985 patches {'2': 68, '8': 32} FID 447.986
+[main] budget_65: flops 0.6490 patches {'2': 62, '4': 4, '8': 34} FID 447.975
+[main] budget_60: flops 0.5995 patches {'2': 56, '4': 8, '8': 36} FID 447.974
+[rev] budget_70: flops 0.6937 patches {'2': 60, '4': 40} FID 454.281
+[rev] budget_65: flops 0.6477 patches {'2': 54, '4': 46} FID 454.294
+[rev] budget_60: flops 0.5941 patches {'2': 47, '4': 53} FID 454.284
+[baseline] static_full_compute: 100 steps FID 447.923
+[baseline] static_fewer_steps_budget_70: 70 steps FID 450.478
+[baseline] static_fewer_steps_budget_65: 65 steps FID 449.991
+[baseline] static_fewer_steps_budget_60: 60 steps FID 451.962
+{"main_budget_70": {"fid": 447.9861530616639}, "main_budget_65": {"fid": 447.9747895705243}, "main_budget_60": {"fid": 447.9741760007713}, "rev_budget_70": {"fid": 454.2809050945932}, "rev_budget_65": {"fid": 454.29359818842886}, "rev_budget_60": {"fid": 454.28434965055544}} {"main": {"status": "ok", "mode_ranks": {"4": 8, "8": 4}, "added_params": 517360, "added_param_fraction": 0.053116803168445643, "plans": {"budget_70": {"normalized_flops": 0.6984778071518019, "patch_counts": {"2": 68, "8": 32}}, "budget_65": {"normalized_flops": 0.6489995825796577, "patch_counts": {"2": 62, "4": 4, "8": 34}}, "budget_60": {"normalized_flops": 0.5995213580075136, "patch_counts": {"2": 56, "4": 8, "8": 36}}}}, "rev": {"status": "ok", "mode_ranks": {"4": 8, "8": 4}, "added_params": 517360, "added_param_fraction": 0.053116803168445643, "plans": {"budget_70": {"normalized_flops": 0
+ok: test driver scores all methods
+ok: test driver: methods ok
+Traceback (most recent call last):
+  File "/home/user/scripts/preflight.py", line 235, in <module>
+    main()
+  File "/home/user/scripts/preflight.py", line 203, in main
+    check(len(payload["_baselines"]) == 5, "test driver: baselines scored")
+  File "/home/user/scripts/preflight.py", line 33, in check
+    raise AssertionError(msg)
+AssertionError: test driver: baselines scored
