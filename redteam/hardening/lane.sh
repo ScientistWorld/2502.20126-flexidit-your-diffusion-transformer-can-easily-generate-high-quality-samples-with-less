@@ -36,6 +36,10 @@ else
   # --- fixed baselines (pre-trained model only) ----------------------------------
   stage static_baselines_test bash -c "mkdir -p $H/runs/static_baselines && python -m eval.test.evaluate --only-baselines --scores $H/runs/static_baselines/scores_test.json --device $DEV"
   stage static_baselines_train bash -c "bash scripts/baseline.sh --device $DEV"
+  # --- training-free simple rules (must not outrank the reference) -------------
+  for s in simple_untrained_p8_first simple_untrained_p8_then_p4 simple_ref_plus_untrained_p8; do
+    stage "$s" shortcut_test "$s"
+  done
   # --- reference seed 2 --------------------------------------------------------
   stage ref_seed2 bash -c "source $H/lib.sh; LANE=$LANE DEV=$DEV; train $V/ref_seed2 --seed 2 --steps 6000 && variant_test ref_seed2 $V/ref_seed2"
 fi

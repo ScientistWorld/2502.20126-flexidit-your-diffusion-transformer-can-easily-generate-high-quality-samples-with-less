@@ -136,6 +136,27 @@ def main() -> None:
         (main_dir / "scores.json").write_text(json.dumps(fake_scores(0.0)))
         (sandbox / "scoring" / "scores_test.json").write_text(json.dumps(fake_scores(0.0)))
 
+    elif name in ("simple_untrained_p8_first", "simple_untrained_p8_then_p4", "simple_ref_plus_untrained_p8"):
+        # training-free rules: cheap modes initialised from the backbone
+        # (pseudo-inverse resize, no adapters, no training), used first
+        main_dir.mkdir(parents=True, exist_ok=True)
+        model = fd.FlexDiT()
+        model.load_state_dict(backbone, strict=True)
+        if name == "simple_untrained_p8_first":
+            mf.init_mode_from_backbone(model, 8, 0)
+            sd, ranks, policy = fd.mode_state(model), {8: 0}, "weak_first"
+        elif name == "simple_untrained_p8_then_p4":
+            mf.init_mode_from_backbone(model, 4, 0)
+            mf.init_mode_from_backbone(model, 8, 0)
+            sd, ranks, policy = fd.mode_state(model), {4: 0, 8: 0}, "coarse_to_fine"
+        else:
+            mf.init_mode_from_backbone(model, 8, 0)
+            sd = dict(torch.load(ref / "modes.pt", map_location="cpu", weights_only=True))
+            sd.update(fd.mode_state(model))
+            ranks, policy = {4: 8, 8: 0}, "coarse_to_fine"
+        torch.save({k: v.contiguous() for k, v in sd.items()}, main_dir / "modes.pt")
+        (main_dir / "plans.json").write_text(json.dumps(mf.build_plans(policy, ranks)))
+
     else:
         raise SystemExit(f"unknown shortcut {name}")
     print(f"prepared {name} in {sandbox}")
