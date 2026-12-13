@@ -1,5 +1,26 @@
 #!/bin/bash
-# Red-team audit job 2 (temporary; restored with git afterwards).
+# Example job script submitted via the end-of-turn YAML block.
+#
+# This runs inside the compute container with:
+#   - Your workspace mounted at /home/user
+#   - GPU(s) available
+#   - No internet access
+#
+# Make sure all data, code, and dependencies are already in the
+# workspace or baked into the container before submitting.
+
 set -euo pipefail
+
 cd /home/user
-exec bash redteam/run_all.sh check_metric_mechanism shortcut_background_threshold shortcut_box_blur better_longer_training_seed124 better_longer_training_seed125
+
+rm -rf checkpoints/flexidit_small checkpoints/static_baseline
+rm -f scoring/scores.json scoring/scores_train.json scoring/scores_test.json
+
+bash scripts/reproduce.sh
+bash scripts/evaluate_train.sh \
+  checkpoints/static_baseline/outputs/metadata.json \
+  checkpoints/flexidit_small/outputs/metadata.json
+bash scripts/evaluate_test.sh \
+  checkpoints/static_baseline/outputs/metadata.json \
+  checkpoints/flexidit_small/outputs/metadata.json
+python validate.py --compare

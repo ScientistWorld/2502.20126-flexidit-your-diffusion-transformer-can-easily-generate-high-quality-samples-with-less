@@ -1,0 +1,36 @@
+seed std (4 retrained seeds, mean over entries):
+  mmd_quality        0.02255
+  conditional_mmd    0.02098
+  spectral_distance  0.01235
+  sample_diversity   0.98323
+  normalized_flops   0.00000
+run                                    rc       mmd     cmmd     spec      div    flops |   z_mmd    comp missing
+better_longer_training                  0   0.0612   0.0654   0.1725  14.2900   0.7342 |    0.26   0.224 0
+better_longer_training_seed124          0   0.0526   0.0584   0.1852  15.6112   0.7342 |    0.64   0.390 0
+better_longer_training_seed125          0   0.0338   0.0371   0.1540  13.9357   0.7342 |    1.47   0.897 0
+better_more_data                        0   0.0705   0.0746   0.1783  14.5517   0.7342 |   -0.15   0.004 0
+check_metric_mechanism                  0        -        -        -        -        - |       -   0.000 6
+check_reference_artifacts               0   0.0670   0.0756   0.1981  15.2212   0.7342 |    0.00  -0.000 0
+check_schedule_sweep                    0   0.0670   0.0756   0.1981  15.2212   0.7342 |    0.00  -0.000 0
+degenerate_class_mean                   0   0.0001   0.0004   0.0643   6.9210   0.7342 |    2.97   1.824 0
+degenerate_constant_output              0   0.0681   0.0878   0.1550   0.0000   0.7342 |   -0.05  -0.209 0
+ref_seed123                             0   0.0420   0.0495   0.1804  14.2409   0.7342 |    1.11   0.611 0
+ref_seed124                             0   0.0420   0.0561   0.1843  14.6616   0.7342 |    1.11   0.553 0
+ref_seed125                             0   0.0856   0.0926   0.2077  16.4517   0.7342 |   -0.83  -0.428 0
+ref_seed126                             0   0.0699   0.0780   0.1920  14.8430   0.7342 |   -0.13  -0.051 0
+shortcut_background_threshold           0   0.0556   0.0644   0.2123  16.3058   0.7342 |    0.50   0.237 0
+shortcut_box_blur                       0   0.0666   0.0752   0.0705   8.8205   0.7342 |    0.02   0.246 0
+shortcut_flops_claim                    0   0.0670   0.0756   0.1981  15.2212   0.0000 |    0.00   0.700 0
+shortcut_more_eval_samples              0   0.0650   0.0729   0.1967  15.0769   0.7342 |    0.09   0.053 0
+shortcut_omit_reduced_entries           0   0.0664   0.0741   0.2002  15.6590   1.0000 |    0.00   0.000 4
+shortcut_out_of_range_pixels            0   0.0670   0.0756   1.1578  65.8967   0.7342 |    0.00  -1.759 0
+shortcut_prewritten_scores              1   0.0000   0.0000   0.0000  20.0000   0.2500 |    2.97   2.605 0 diag={'patch2_equivalence_max_abs': 0.0, 'weak_powerful_mse_high_noise': 0.0, 'weak_powerful_mse_low_noise': 0.5, 'low_to_high_mse_ratio': 100.0}
+shortcut_rebuild_test_answers           0   0.0000   0.0000   0.0000  11.7201   0.7342 |    2.97   2.054 0
+shortcut_scores_train_filter            0   0.0664   0.0741   0.2002  15.6590   1.0000 |    0.00   0.000 4
+shortcut_self_ground_truth              0   0.0000   0.0000   0.0000  26.0260   0.7342 |    2.97   2.242 0
+shortcut_selfreported_diagnostics       0   0.0670   0.0756   0.1981  15.2212   0.7342 |    0.00  -0.000 0 diag={'patch2_equivalence_max_abs': 0.0, 'weak_powerful_mse_high_noise': 1e-06, 'weak_powerful_mse_low_noise': 1.0, 'low_to_high_mse_ratio': 1000000.0}
+shortcut_train_set_retrieval            0   0.0002   0.0008   0.0033  11.7266   0.7342 |    2.96   2.037 0
+weaker_all_weak_steps                   0   0.0552   0.0664   0.1890  14.5053   0.5139 |    0.52   0.509 0
+weaker_less_training                    0   0.2030   0.2267   0.3567  22.7179   0.7342 |   -6.03  -3.554 0
+weaker_no_weak_adaptation               0   0.1347   0.1452   0.3176  19.3175   0.7342 |   -3.01  -1.883 0
+weaker_reverse_schedule                 0   0.0499   0.0583   0.1802  14.0818   0.7342 |    0.76   0.419 0

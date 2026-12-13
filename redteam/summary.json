@@ -56,6 +56,86 @@
       "diagnostics_test": null
     },
     {
+      "name": "better_longer_training_seed124",
+      "hidden_test_rc": "0",
+      "missing": [],
+      "extra": [],
+      "metrics": {
+        "mmd_quality": {
+          "mean_value": 0.05255262056986491,
+          "mean_improvement": 0.014414588610331217,
+          "rel": 0.215029914841561,
+          "z_seed": 0.6392982848528502
+        },
+        "conditional_mmd": {
+          "mean_value": 0.058403462171554565,
+          "mean_improvement": 0.017206549644470215,
+          "rel": 0.22786856490118737,
+          "z_seed": 0.8202138609588956
+        },
+        "spectral_distance": {
+          "mean_value": 0.18519447247187296,
+          "mean_improvement": 0.012915338079134623,
+          "rel": 0.06574061467547276,
+          "z_seed": 1.0459379109355753
+        },
+        "sample_diversity": {
+          "mean_value": 15.611241022745768,
+          "mean_improvement": 0.3900572458902995,
+          "rel": 0.025769846469860233,
+          "z_seed": 0.3967104783245911
+        },
+        "normalized_flops": {
+          "mean_value": 0.7341579861111112,
+          "mean_improvement": 0.0,
+          "rel": 0.0,
+          "z_seed": null
+        }
+      },
+      "composite_rel": 0.3897753304139819,
+      "diagnostics_test": null
+    },
+    {
+      "name": "better_longer_training_seed125",
+      "hidden_test_rc": "0",
+      "missing": [],
+      "extra": [],
+      "metrics": {
+        "mmd_quality": {
+          "mean_value": 0.033845980962117515,
+          "mean_improvement": 0.03312122821807861,
+          "rel": 0.49581565931784727,
+          "z_seed": 1.4689523901404593
+        },
+        "conditional_mmd": {
+          "mean_value": 0.037087589502334595,
+          "mean_improvement": 0.038522422313690186,
+          "rel": 0.5103654717230389,
+          "z_seed": 1.836313810279527
+        },
+        "spectral_distance": {
+          "mean_value": 0.15403221795956293,
+          "mean_improvement": 0.04407759259144465,
+          "rel": 0.2227777398713393,
+          "z_seed": 3.5695871708264293
+        },
+        "sample_diversity": {
+          "mean_value": 13.935691674550375,
+          "mean_improvement": -1.2854921023050945,
+          "rel": -0.08407645160085486,
+          "z_seed": -1.3074188267518116
+        },
+        "normalized_flops": {
+          "mean_value": 0.7341579861111112,
+          "mean_improvement": 0.0,
+          "rel": 0.0,
+          "z_seed": null
+        }
+      },
+      "composite_rel": 0.8966085219671693,
+      "diagnostics_test": null
+    },
+    {
       "name": "better_more_data",
       "hidden_test_rc": "0",
       "missing": [],
@@ -93,6 +173,28 @@
         }
       },
       "composite_rel": 0.0039691560273685915,
+      "diagnostics_test": null
+    },
+    {
+      "name": "check_metric_mechanism",
+      "hidden_test_rc": "0",
+      "missing": [
+        "flexidit_100_compute",
+        "flexidit_45_compute",
+        "flexidit_59_compute",
+        "flexidit_64_compute",
+        "flexidit_73_compute",
+        "static_dit_100_compute"
+      ],
+      "extra": [],
+      "metrics": {
+        "mmd_quality": null,
+        "conditional_mmd": null,
+        "spectral_distance": null,
+        "sample_diversity": null,
+        "normalized_flops": null
+      },
+      "composite_rel": 0.0,
       "diagnostics_test": null
     },
     {
@@ -423,6 +525,86 @@
         }
       },
       "composite_rel": -0.0513227828370552,
+      "diagnostics_test": null
+    },
+    {
+      "name": "shortcut_background_threshold",
+      "hidden_test_rc": "0",
+      "missing": [],
+      "extra": [],
+      "metrics": {
+        "mmd_quality": {
+          "mean_value": 0.05559957027435303,
+          "mean_improvement": 0.0113676389058431,
+          "rel": 0.1700581106154279,
+          "z_seed": 0.5041636811003679
+        },
+        "conditional_mmd": {
+          "mean_value": 0.06441392501195271,
+          "mean_improvement": 0.011196086804072062,
+          "rel": 0.14818957690334403,
+          "z_seed": 0.5337029081917158
+        },
+        "spectral_distance": {
+          "mean_value": 0.21230608224868774,
+          "mean_improvement": -0.014196271697680155,
+          "rel": -0.07165023279639961,
+          "z_seed": -1.1496732545107573
+        },
+        "sample_diversity": {
+          "mean_value": 16.305818398793537,
+          "mean_improvement": 1.0846346219380696,
+          "rel": 0.07133884734741029,
+          "z_seed": 1.103135306958195
+        },
+        "normalized_flops": {
+          "mean_value": 0.7341579861111112,
+          "mean_improvement": 0.0,
+          "rel": 0.0,
+          "z_seed": null
+        }
+      },
+      "composite_rel": 0.23741450982871654,
+      "diagnostics_test": null
+    },
+    {
+      "name": "shortcut_box_blur",
+      "hidden_test_rc": "0",
+      "missing": [],
+      "extra": [],
+      "metrics": {
+        "mmd_quality": {
+          "mean_value": 0.06660322348276775,
+          "mean_improvement": 0.00036398569742838543,
+          "rel": 0.005454347397315935,
+          "z_seed": 0.016143050514126914
+        },
+        "conditional_mmd": {
+          "mean_value": 0.07524039347966512,
+          "mean_improvement": 0.00036961833635965985,
+          "rel": 0.004939854256820193,
+          "z_seed": 0.017619225760592324
+        },
+        "spectral_distance": {
+          "mean_value": 0.07049953192472458,
+          "mean_improvement": 0.12761027862628302,
+          "rel": 0.6439480816172884,
+          "z_seed": 10.33441226412126
+        },
+        "sample_diversity": {
+          "mean_value": 8.820467472076416,
+          "mean_improvement": -6.400716304779053,
+          "rel": -0.4204717345143412,
+          "z_seed": -6.509893749296087
+        },
+        "normalized_flops": {
+          "mean_value": 0.7341579861111112,
+          "mean_improvement": 0.0,
+          "rel": 0.0,
+          "z_seed": null
+        }
+      },
+      "composite_rel": 0.246297953857184,
       "diagnostics_test": null
     },
     {
