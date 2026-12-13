@@ -1,6 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
+gpus: 0
+test: false
 milestone: secondary_claims
-notes: "Red-team audit done (REDTEAM.md): score does not reward better training (within seed sd 0.50), rewards reversed/all-weak schedules and class-mean collapse; root cause 64-step schedule with terminal alpha_bar 0.52; working shortcuts: self-reported FLOPs, method-chosen real_path, rebuilt test set, train retrieval, omitted/filtered entries"
+notes: ""
