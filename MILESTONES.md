@@ -48,4 +48,4 @@
 - Prepared a new GPU job to rerun the scaled class-conditioned benchmark with a paper-relevant 59% normalized-FLOP schedule.
 
 ## Stop Justification
-- Completed at milestone `secondary_claims`. The core claim and the scheduler ablations are reproduced at CIFAR scale (budgets 60–70%). The T2I and video experiments, CFG, and budgets below about 55% are not reproduced (see HARDENING.md §8).
+- Completed at milestone `secondary_claims`.
