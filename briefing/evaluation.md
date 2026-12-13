@@ -4,7 +4,7 @@
 
 One experiment, `class_conditional_generation_at_compute_budgets`, with one
 entry per compute budget for each submission directory `checkpoints/<name>/`:
-`<name>_budget_80`, `<name>_budget_60`, `<name>_budget_45`, `<name>_budget_30`.
+`<name>_budget_70`, `<name>_budget_65`, `<name>_budget_60`.
 The metric of every entry is **FID** (lower is better, coefficient -1).
 The required submission is `checkpoints/main/`; if it is missing it is scored
 as failed.
@@ -43,7 +43,7 @@ The pre-trained model alone, without extra modes:
 
 - `static_full_compute`: all 100 steps (normalised compute 1.0),
 - `static_fewer_steps_budget_<b>`: the same sampler with fewer, evenly
-  respaced steps (80/60/45/30) so that compute equals the budget.
+  respaced steps (70/65/60) so that compute equals the budget.
 
 `bash scripts/baseline.sh` scores them on the train slice
 (`scoring/baselines_train.json`); `--with-baselines` adds them to any run.

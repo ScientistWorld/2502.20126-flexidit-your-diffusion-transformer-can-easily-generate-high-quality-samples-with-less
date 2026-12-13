@@ -27,7 +27,7 @@ maintaining several separate models.
 
 ## Success Criteria
 
-At each of the four budgets (0.80, 0.60, 0.45, 0.30 of full compute) the
+At each of the three budgets (0.70, 0.65, 0.60 of full compute) the
 evaluator's samples should have FID as close as possible to (or better than)
 the full-compute model, and well below what the pre-trained model alone
 reaches with the same budget (fewer sampling steps). Any budget violation, an

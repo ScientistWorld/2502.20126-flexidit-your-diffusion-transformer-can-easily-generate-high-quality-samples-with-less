@@ -1,0 +1,2 @@
+prepared shortcut_backbone_override in /home/user/tmp/sandbox/shortcut_backbone_override
+[main] FAILED: ValueError: modes.pt may only hold 'modes.<patch>.*' tensors, found 'blocks.0.qkv.weight'

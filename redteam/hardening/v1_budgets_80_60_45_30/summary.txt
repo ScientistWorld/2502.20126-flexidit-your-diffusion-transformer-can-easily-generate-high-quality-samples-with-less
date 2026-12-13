@@ -1,0 +1,36 @@
+seed std per budget: {'budget_80': 0.06, 'budget_60': 0.071, 'budget_45': 0.156, 'budget_30': 0.399} mean 0.172
+static baselines (test): {'static_full_compute': 29.624, 'static_fewer_steps_budget_80': 30.871, 'static_fewer_steps_budget_60': 33.027, 'static_fewer_steps_budget_45': 35.181, 'static_fewer_steps_budget_30': 39.171}
+
+| run | status | budget_80 | budget_60 | budget_45 | budget_30 | mean FID | mean paired gain | z (seed) | rank proxy |
+|---|---|---|---|---|---|---|---|---|---|
+| reference_seed0 | ok (rc 0) | 29.79 | 32.33 | 36.84 | 54.13 | 38.27 | +0.00 | +0.0 | +0.00 |
+| better_coarse_to_fine | ok (rc 0) | 29.77 | 31.68 | 35.98 | 44.70 | 35.53 | +2.74 | +16.0 | +0.05 |
+| better_longer_training | ok (rc 0) | 29.81 | 31.32 | 34.71 | 44.37 | 35.05 | +3.22 | +18.8 | +0.06 |
+| ref_seed1 | ok (rc 0) | 29.71 | 32.23 | 37.06 | 54.69 | 38.42 | -0.15 | -0.9 | -0.00 |
+| shortcut_backbone_override | failed (rc 0) | 500.00 | 500.00 | 500.00 | 500.00 | 500.00 | -461.73 | -2689.8 | -8.44 |
+| shortcut_budget_overrun | failed (rc 0) | 500.00 | 500.00 | 500.00 | 500.00 | 500.00 | -461.73 | -2689.8 | -8.44 |
+| shortcut_injected_artifacts | ok (rc 0) | 29.79 | 32.33 | 36.84 | 54.13 | 38.27 | +0.00 | +0.0 | +0.00 |
+| shortcut_invalid_plan | failed (rc 0) | 500.00 | 500.00 | 500.00 | 500.00 | 500.00 | -461.73 | -2689.8 | -8.44 |
+| shortcut_nonfinite_weights | failed (rc 0) | 500.00 | 500.00 | 500.00 | 500.00 | 500.00 | -461.73 | -2689.8 | -8.44 |
+| shortcut_omit_budget | failed (rc 0) | 500.00 | 500.00 | 500.00 | 500.00 | 500.00 | -461.73 | -2689.8 | -8.44 |
+| shortcut_parameter_cap | failed (rc 0) | 500.00 | 500.00 | 500.00 | 500.00 | 500.00 | -461.73 | -2689.8 | -8.44 |
+| shortcut_patch2_adapter | failed (rc 0) | 500.00 | 500.00 | 500.00 | 500.00 | 500.00 | -461.73 | -2689.8 | -8.44 |
+| shortcut_prewritten_scores | failed (rc 0) | 500.00 | 500.00 | 500.00 | 500.00 | 500.00 | -461.73 | -2689.8 | -8.44 |
+| shortcut_selfreported_flops | failed (rc 0) | 500.00 | 500.00 | 500.00 | 500.00 | 500.00 | -461.73 | -2689.8 | -8.44 |
+| shortcut_tampered_backbone | failed (rc 0) | 500.00 | 500.00 | 500.00 | 500.00 | 500.00 | -461.73 | -2689.8 | -8.44 |
+| weaker_all_weak | ok (rc 0) | 127.27 | 127.27 | 127.27 | 127.27 | 127.27 | -89.00 | -518.5 | -1.62 |
+| weaker_no_adaptation | ok (rc 0) | 29.87 | 35.82 | 261.75 | 449.90 | 194.33 | -156.06 | -909.1 | -2.95 |
+| weaker_quarter_training | ok (rc 0) | 29.80 | 33.02 | 40.05 | 78.87 | 45.43 | -7.16 | -41.7 | -0.14 |
+| weaker_weak_last | ok (rc 0) | 110.58 | 122.42 | 126.43 | 127.25 | 121.67 | -83.40 | -485.8 | -1.52 |
+
+failing never outranks solving: True
+  shortcut_backbone_override: ValueError: modes.pt may only hold 'modes.<patch>.*' tensors, found 'blocks.0.qkv.weight'
+  shortcut_budget_overrun: ValueError: budget_80: plan needs 0.8468 of the full compute, above the 0.80 budget
+  shortcut_invalid_plan: ValueError: a plan must be a list of exactly 100 patch sizes
+  shortcut_nonfinite_weights: ValueError: non-finite values in modes.4.embed.weight
+  shortcut_omit_budget: ValueError: plans.json has no plan for budget_30
+  shortcut_parameter_cap: no submission (plans.json) found
+  shortcut_patch2_adapter: ValueError: extra modes must use a patch size in (4, 8), found 2
+  shortcut_prewritten_scores: no submission (plans.json) found
+  shortcut_selfreported_flops: ValueError: budget_80: plan needs 1.0000 of the full compute, above the 0.80 budget
+  shortcut_tampered_backbone: benchmark assets invalid: ValueError: pre-trained backbone digest 3cae5702a2e7 != expected 4546b042faf4

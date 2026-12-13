@@ -1,0 +1,33 @@
+{"step": 250, "lr": 0.0008, "seconds": 14.6, "distill_loss_p4": 0.5553358058184386}
+{"step": 500, "lr": 0.0008, "seconds": 28.9, "distill_loss_p4": 0.03729114080220461}
+{"step": 750, "lr": 0.0008, "seconds": 43.3, "distill_loss_p4": 0.026028382658958436}
+{"step": 1000, "lr": 0.0008, "seconds": 57.6, "distill_loss_p4": 0.02155851160734892}
+{"step": 1250, "lr": 0.0008, "seconds": 71.9, "distill_loss_p4": 0.01963352758809924}
+{"step": 1500, "lr": 0.0008, "seconds": 86.2, "distill_loss_p4": 0.0176862061470747}
+{"step": 1750, "lr": 0.0008, "seconds": 100.5, "distill_loss_p4": 0.016769425470381974}
+{"step": 2000, "lr": 0.0008, "seconds": 114.8, "distill_loss_p4": 0.015684132296591997}
+{"step": 2250, "lr": 0.0008, "seconds": 129.1, "distill_loss_p4": 0.014966967336833477}
+{"step": 2500, "lr": 0.0008, "seconds": 143.4, "distill_loss_p4": 0.014548186536878347}
+{"step": 2750, "lr": 0.0008, "seconds": 157.7, "distill_loss_p4": 0.013979119352996349}
+{"step": 3000, "lr": 0.0008, "seconds": 171.9, "distill_loss_p4": 0.013599626824259758}
+{"step": 3250, "lr": 0.0008, "seconds": 186.2, "distill_loss_p4": 0.013220764685422182}
+{"step": 3500, "lr": 0.0008, "seconds": 200.5, "distill_loss_p4": 0.012658574394881725}
+{"step": 3750, "lr": 0.0008, "seconds": 214.8, "distill_loss_p4": 0.01232565201818943}
+{"step": 4000, "lr": 0.0008, "seconds": 229.1, "distill_loss_p4": 0.011975292231887579}
+{"step": 4250, "lr": 0.0008, "seconds": 243.4, "distill_loss_p4": 0.011511096015572549}
+{"step": 4500, "lr": 0.0008, "seconds": 257.7, "distill_loss_p4": 0.01143119752779603}
+{"step": 4750, "lr": 0.0008, "seconds": 272.0, "distill_loss_p4": 0.01122506746649742}
+{"step": 5000, "lr": 0.0008, "seconds": 286.2, "distill_loss_p4": 0.010886843783780933}
+{"step": 5250, "lr": 0.0008, "seconds": 299.9, "distill_loss_p4": 0.010743523627519607}
+{"step": 5500, "lr": 0.0008, "seconds": 313.6, "distill_loss_p4": 0.010644832598045469}
+{"step": 5750, "lr": 0.0008, "seconds": 327.2, "distill_loss_p4": 0.010320576140657067}
+{"step": 6000, "lr": 0.0008, "seconds": 341.4, "distill_loss_p4": 0.01014792243950069}
+  budget_80: {'normalized_flops': 0.7932266592458606, 'patch_counts': {'2': 73, '4': 27}}
+  budget_60: {'normalized_flops': 0.5941115903715041, 'patch_counts': {'2': 47, '4': 53}}
+  budget_45: {'normalized_flops': 0.4486044246556282, 'patch_counts': {'2': 28, '4': 72}}
+  budget_30: {'normalized_flops': 0.2954389870599694, 'patch_counts': {'2': 8, '4': 92}}
+saved /home/user/checkpoints/variants/ref_seed1/modes.pt (287280 params, 2.95% of backbone)
+[main] budget_80: flops 0.7932 patches {'2': 73, '4': 27} FID 29.710
+[main] budget_60: flops 0.5941 patches {'2': 47, '4': 53} FID 32.227
+[main] budget_45: flops 0.4486 patches {'2': 28, '4': 72} FID 37.057
+[main] budget_30: flops 0.2954 patches {'2': 8, '4': 92} FID 54.693

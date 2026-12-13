@@ -4,10 +4,10 @@
 
 Establishes how much sample quality a pre-trained class-conditional diffusion
 transformer keeps when the total inference compute of sampling is capped at
-80%, 60%, 45% and 30% of its full 100-step cost, while the model itself stays
+70%, 65% and 60% of its full 100-step cost, while the model itself stays
 exactly as pre-trained at full compute.
 
-Each submission is scored at all four budgets; each budget is one entry with
+Each submission is scored at all three budgets; each budget is one entry with
 FID of 10,000 samples that the evaluator generates itself (fixed sampler,
 fixed noise, CIFAR-10 test images as the reference on the hidden test). The
 budgets are hard constraints: exceeding any of them, or changing the

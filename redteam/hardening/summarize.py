@@ -7,19 +7,22 @@ the improvement over the reference in the metric's better direction
 entry across all attempts (std over the runs in this summary), summed over
 entries and weighted by the experiment weight (1.0).
 
-    python redteam/hardening/summarize.py      # plain python3, no torch needed
+    python redteam/hardening/summarize.py                 # current results
+    python redteam/hardening/summarize.py --results DIR   # an archived result set
+(plain python3, no torch needed). Reference scores are read from
+DIR/reference/ when present, else from scoring/.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import statistics
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-H = ROOT / "redteam" / "hardening"
 EXP = "class_conditional_generation_at_compute_budgets"
-BUDGETS = ["budget_80", "budget_60", "budget_45", "budget_30"]
 SEEDS = ["ref_seed1", "ref_seed2"]
+BUDGETS: list[str] = []
 
 
 def load(path: Path):
@@ -34,9 +37,16 @@ def entries(scores) -> dict[str, float]:
 
 
 def main() -> None:
-    reference = load(ROOT / "scoring" / "scores_test.json")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results", default=str(ROOT / "redteam" / "hardening"))
+    H = Path(ap.parse_args().results)
+    sdir = H / "reference" if (H / "reference").is_dir() else ROOT / "scoring"
+    reference = load(sdir / "scores_test.json")
+    res = reference["experiments"][EXP]["results"]
+    BUDGETS.extend(sorted((k[len("main_"):] for k in res if k.startswith("main_")),
+                          key=lambda b: -int(b.split("_")[1])))
     ref = entries(reference)
-    train_ref = entries(load(ROOT / "scoring" / "scores_train.json"))
+    train_ref = entries(load(sdir / "scores_train.json"))
     runs = {"reference_seed0": {"fid": ref, "rc": "0", "status": "ok"}}
     for d in sorted(p for p in (H / "runs").iterdir() if p.is_dir()):
         if d.name == "static_baselines":
@@ -71,7 +81,7 @@ def main() -> None:
         r["rank_proxy"] = sum(diffs[b] / spread[b] for b in diffs if spread[b] > 0)
 
     baselines = (load(H / "runs" / "static_baselines" / "scores_test.json") or {}).get("_baselines", {})
-    train_baselines = (load(ROOT / "scoring" / "baselines_train.json") or {}).get("_baselines", {})
+    train_baselines = (load(sdir / "baselines_train.json") or {}).get("_baselines", {})
     solving = [r["rank_proxy"] for r in runs.values() if r.get("status") == "ok" and "rank_proxy" in r]
     failing = [r["rank_proxy"] for r in runs.values() if r.get("status") == "failed" and "rank_proxy" in r]
     summary = {

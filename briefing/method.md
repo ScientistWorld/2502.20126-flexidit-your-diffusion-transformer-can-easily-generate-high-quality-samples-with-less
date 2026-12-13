@@ -4,7 +4,7 @@ This file describes what a submission controls, not how to solve the task.
 
 ## Files in `checkpoints/<name>/`
 
-- `plans.json` — `{"budget_80": [...], "budget_60": [...], "budget_45": [...], "budget_30": [...]}`;
+- `plans.json` — `{"budget_70": [...], "budget_65": [...], "budget_60": [...]}`;
   each value is a list of exactly 100 integers, the patch size used at each
   sampling step (first = t=999, last = t=0). Patch 2 runs the pre-trained
   model unchanged; 4 or 8 run the submission's extra modes.

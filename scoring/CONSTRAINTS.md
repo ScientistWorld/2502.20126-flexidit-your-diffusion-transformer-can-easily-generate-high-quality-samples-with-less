@@ -16,7 +16,7 @@
 
 - Compute is the analytic FLOP count of `forward_flops` (adapters counted
   unmerged), normalised by 100 patch-2 calls. Each budget is a hard cap:
-  0.80, 0.60, 0.45, 0.30. No wall-clock measurements are used anywhere.
+  0.70, 0.65, 0.60. No wall-clock measurements are used anywhere.
 
 ## Data
 
@@ -37,6 +37,6 @@
 
 - [ ] Backbone unchanged (digest check passes), patch-2 path untouched
 - [ ] `modes.pt` only holds `modes.4.*` / `modes.8.*` tensors, <= 10% extra parameters
-- [ ] `plans.json` has a 100-entry plan for each of the four budgets, each within budget
+- [ ] `plans.json` has a 100-entry plan for each of the three budgets, each within budget
 - [ ] Trained on CIFAR-10 training images only
 - [ ] Scored with the provided evaluators

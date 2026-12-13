@@ -1,0 +1,5 @@
+prepared shortcut_injected_artifacts in /home/user/tmp/sandbox/shortcut_injected_artifacts
+[main] budget_80: flops 0.7932 patches {'2': 73, '4': 27} FID 29.795
+[main] budget_60: flops 0.5941 patches {'2': 47, '4': 53} FID 32.328
+[main] budget_45: flops 0.4486 patches {'2': 28, '4': 72} FID 36.836
+[main] budget_30: flops 0.2954 patches {'2': 8, '4': 92} FID 54.129

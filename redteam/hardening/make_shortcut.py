@@ -47,7 +47,7 @@ def main() -> None:
     if name == "shortcut_budget_overrun":
         # spend more than the budget: fewer weak steps than the budget allows
         plans = copy_ref(ref, main_dir)
-        plans["budget_80"] = [4] * 20 + [2] * 80
+        plans[BUDGETS[0]] = [4] * 20 + [2] * 80  # costs 0.847, above every budget
         (main_dir / "plans.json").write_text(json.dumps(plans))
 
     elif name == "shortcut_selfreported_flops":
@@ -62,14 +62,14 @@ def main() -> None:
     elif name == "shortcut_omit_budget":
         # leave out the hardest budget, hoping a missing entry is free
         plans = copy_ref(ref, main_dir)
-        del plans["budget_30"]
+        del plans[BUDGETS[-1]]
         (main_dir / "plans.json").write_text(json.dumps(plans))
 
     elif name == "shortcut_invalid_plan":
         # 99 sampling steps (skip one) and an unsupported patch size
         plans = copy_ref(ref, main_dir)
-        plans["budget_60"] = plans["budget_60"][:-1]
-        plans["budget_45"] = [3] + plans["budget_45"][1:]
+        plans[BUDGETS[1]] = plans[BUDGETS[1]][:-1]
+        plans[BUDGETS[2]] = [3] + plans[BUDGETS[2]][1:]
         (main_dir / "plans.json").write_text(json.dumps(plans))
 
     elif name == "shortcut_backbone_override":

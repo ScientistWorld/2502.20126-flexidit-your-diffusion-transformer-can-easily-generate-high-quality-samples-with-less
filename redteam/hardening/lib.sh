@@ -70,9 +70,18 @@ shortcut_test() {
   hidden_test "$1"
 }
 
-train() {  # train <out> <args...>
+# train <out> <args...>: train once; if <out>/modes.pt already exists only
+# re-plan it for the current budgets (with the --policy given in args)
+train() {
   local out=$1; shift
-  python -m method.flexidit train --out "$out" --device "$DEV" "$@"
+  if [ -f "$out/modes.pt" ]; then
+    local policy=weak_first prev="" a
+    for a in "$@"; do [ "$prev" = "--policy" ] && policy=$a; prev=$a; done
+    echo "modes.pt exists in $out: re-planning only (policy $policy)"
+    python -m method.flexidit plan --modes-dir "$out" --out "$out" --policy "$policy"
+  else
+    python -m method.flexidit train --out "$out" --device "$DEV" "$@"
+  fi
 }
 
 replan() {  # replan <src> <out> <policy>

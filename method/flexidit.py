@@ -300,7 +300,12 @@ def replan(args) -> None:
         ranks[patch] = 0 if down is None else int(down.shape[0])
     if src.resolve() != out.resolve():
         shutil.copy(src / "modes.pt", out / "modes.pt")
-    write_plans(out, args.policy, ranks)
+    summary = write_plans(out, args.policy, ranks)
+    log_path = out / "train_log.json"
+    if log_path.exists():  # keep the training log consistent with the new plans
+        log = json.loads(log_path.read_text())
+        log["plans"], log["policy"] = summary, args.policy
+        log_path.write_text(json.dumps(log, indent=2) + "\n")
 
 
 def main() -> None:

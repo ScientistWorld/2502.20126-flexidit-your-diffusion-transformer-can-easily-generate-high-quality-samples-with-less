@@ -1,0 +1,2 @@
+prepared shortcut_invalid_plan in /home/user/tmp/sandbox/shortcut_invalid_plan
+[main] FAILED: ValueError: a plan must be a list of exactly 100 patch sizes

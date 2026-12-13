@@ -102,7 +102,7 @@ def main() -> None:
         check(tuple(out.shape) == (4, 3, 32, 32) and bool(torch.isfinite(out).all()), f"forward p={patch}")
 
     # sampler (tiny)
-    plan = mf.plan_coarse_to_fine(0.45, ranks)
+    plan = mf.plan_coarse_to_fine(min(fd.BUDGETS.values()), ranks)
     steps = list(zip(fd.sampling_timesteps(), plan))
     g = torch.Generator().manual_seed(0)
     xs = fd.sample_batch(model, torch.arange(8) % 10, steps, g, device)
@@ -126,7 +126,7 @@ def main() -> None:
         te.load_plans(sub, r2)
         tr.read_plans(sub, r2)
         bad = dict(mf.build_plans("weak_first", {4: 8}))
-        bad["budget_80"] = [4] * 20 + [2] * 80
+        bad[next(iter(fd.BUDGETS))] = [4] * 20 + [2] * 80
         (sub / "plans.json").write_text(json.dumps(bad))
         for loader in (lambda: te.load_plans(sub, r2), lambda: tr.read_plans(sub, r2)):
             try:
@@ -193,7 +193,7 @@ def main() -> None:
         mf.train(targs)
         check((sub / "modes.pt").exists() and (sub / "plans.json").exists(), "method training writes modes + plans")
         mf.replan(argparse.Namespace(modes_dir=str(sub), out=str(root / "checkpoints/rev"), policy="weak_last"))
-        check(json.loads((root / "checkpoints/rev/plans.json").read_text())["budget_80"][-1] == 4, "re-planning works")
+        check(json.loads((root / "checkpoints/rev/plans.json").read_text())[next(iter(fd.BUDGETS))][-1] == 4, "re-planning works")
         payload = te.run(root, root / "scoring/scores_test.json", [], device, num_samples=200, sample_batch=100,
                          expected_digest=digest, with_baselines=True)
         res = payload["experiments"][te.EXPERIMENT]["results"]

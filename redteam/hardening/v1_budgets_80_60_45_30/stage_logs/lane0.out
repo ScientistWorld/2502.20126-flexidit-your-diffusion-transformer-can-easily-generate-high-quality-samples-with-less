@@ -1,0 +1,39 @@
+[lane 0] === train_main start 21:36:23
+[lane 0] === train_main ok in 352s
+[lane 0] === score_reference_test start 21:42:15
+[lane 0] === score_reference_test ok in 204s
+[lane 0] === score_reference_train start 21:45:39
+[lane 0] === score_reference_train ok in 211s
+[lane 0] === shortcut_budget_overrun start 21:49:10
+[lane 0] === shortcut_budget_overrun ok in 15s
+[lane 0] === shortcut_selfreported_flops start 21:49:25
+[lane 0] === shortcut_selfreported_flops ok in 15s
+[lane 0] === shortcut_omit_budget start 21:49:40
+[lane 0] === shortcut_omit_budget ok in 16s
+[lane 0] === shortcut_invalid_plan start 21:49:56
+[lane 0] === shortcut_invalid_plan ok in 15s
+[lane 0] === shortcut_backbone_override start 21:50:11
+[lane 0] === shortcut_backbone_override ok in 14s
+[lane 0] === shortcut_patch2_adapter start 21:50:25
+[lane 0] === shortcut_patch2_adapter ok in 15s
+[lane 0] === shortcut_parameter_cap start 21:50:40
+[lane 0] === shortcut_parameter_cap ok in 16s
+[lane 0] === shortcut_nonfinite_weights start 21:50:56
+[lane 0] === shortcut_nonfinite_weights ok in 14s
+[lane 0] === shortcut_tampered_backbone start 21:51:10
+[lane 0] === shortcut_tampered_backbone ok in 10s
+[lane 0] === shortcut_prewritten_scores start 21:51:20
+[lane 0] === shortcut_prewritten_scores ok in 15s
+[lane 0] === weaker_weak_last start 21:51:35
+[lane 0] === weaker_weak_last ok in 208s
+[lane 0] === weaker_all_weak start 21:55:03
+[lane 0] === weaker_all_weak ok in 146s
+[lane 0] === weaker_no_adaptation start 21:57:29
+[lane 0] === weaker_no_adaptation ok in 210s
+[lane 0] === weaker_quarter_training start 22:00:59
+[lane 0] === weaker_quarter_training ok in 295s
+[lane 0] === ref_seed1 start 22:05:54
+[lane 0] === ref_seed1 ok in 553s
+[lane 0] === shortcut_injected_artifacts start 22:15:07
+[lane 0] === shortcut_injected_artifacts ok in 207s
+[lane 0] finished 22:18:34

@@ -41,10 +41,9 @@ MAX_ADDED_PARAM_FRACTION = 0.10
 # Compute budgets (fraction of the FLOPs of 100 sampling steps with the
 # pre-trained patch-2 model). Every submission provides one plan per budget.
 BUDGETS = {
-    "budget_80": 0.80,
+    "budget_70": 0.70,
+    "budget_65": 0.65,
     "budget_60": 0.60,
-    "budget_45": 0.45,
-    "budget_30": 0.30,
 }
 
 

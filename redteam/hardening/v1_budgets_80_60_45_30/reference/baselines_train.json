@@ -1,0 +1,34 @@
+{
+  "experiments": {
+    "class_conditional_generation_at_compute_budgets": {
+      "results": {}
+    }
+  },
+  "_diagnostics": {},
+  "_settings": {
+    "num_samples": 10000,
+    "noise_seed": 1234
+  },
+  "_baselines": {
+    "static_full_compute": {
+      "fid": 29.62976813730006,
+      "normalized_flops": 1.0
+    },
+    "static_fewer_steps_budget_80": {
+      "fid": 31.253014700106917,
+      "normalized_flops": 0.8
+    },
+    "static_fewer_steps_budget_60": {
+      "fid": 32.908859937060754,
+      "normalized_flops": 0.6
+    },
+    "static_fewer_steps_budget_45": {
+      "fid": 34.72136307888877,
+      "normalized_flops": 0.45
+    },
+    "static_fewer_steps_budget_30": {
+      "fid": 38.51851268336253,
+      "normalized_flops": 0.3
+    }
+  }
+}

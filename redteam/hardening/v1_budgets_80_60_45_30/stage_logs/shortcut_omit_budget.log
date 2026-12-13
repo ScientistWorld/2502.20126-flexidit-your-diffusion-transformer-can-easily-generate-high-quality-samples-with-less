@@ -1,0 +1,2 @@
+prepared shortcut_omit_budget in /home/user/tmp/sandbox/shortcut_omit_budget
+[main] FAILED: ValueError: plans.json has no plan for budget_30

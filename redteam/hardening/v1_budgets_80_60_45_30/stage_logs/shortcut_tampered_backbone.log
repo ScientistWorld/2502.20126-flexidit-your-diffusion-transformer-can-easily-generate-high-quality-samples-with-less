@@ -1,0 +1,2 @@
+prepared shortcut_tampered_backbone in /home/user/tmp/sandbox/shortcut_tampered_backbone
+[main] FAILED: benchmark assets invalid: ValueError: pre-trained backbone digest 3cae5702a2e7 != expected 4546b042faf4

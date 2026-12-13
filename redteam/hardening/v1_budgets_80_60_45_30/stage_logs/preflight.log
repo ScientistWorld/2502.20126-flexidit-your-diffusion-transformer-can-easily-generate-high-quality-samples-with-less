@@ -1,0 +1,99 @@
+torch 2.4.1+cu121 torchvision 0.19.1+cu121 cuda True gpus 4
+  gpu 0 NVIDIA H200
+  gpu 1 NVIDIA H200
+  gpu 2 NVIDIA H200
+  gpu 3 NVIDIA H200
+ok: eval/train/flexdit.py == data/flexdit.py
+ok: eval/test/flexdit.py == data/flexdit.py
+ok: inception checksum
+ok: train reference set shape
+ok: test reference set shape
+GFLOPs/call p2 3.768  p4r8 ratio 0.2342  p8r4 ratio 0.0577
+ok: weak_first budget_80 cost 0.7932 {2: 73, 4: 27}
+ok: weak_first budget_60 cost 0.5941 {2: 47, 4: 53}
+ok: weak_first budget_45 cost 0.4486 {2: 28, 4: 72}
+ok: weak_first budget_30 cost 0.2954 {2: 8, 4: 92}
+ok: weak_last budget_80 cost 0.7932 {2: 73, 4: 27}
+ok: weak_last budget_60 cost 0.5941 {2: 47, 4: 53}
+ok: weak_last budget_45 cost 0.4486 {2: 28, 4: 72}
+ok: weak_last budget_30 cost 0.2954 {2: 8, 4: 92}
+ok: all_weak budget_80 cost 0.2342 {4: 100}
+ok: all_weak budget_60 cost 0.2342 {4: 100}
+ok: all_weak budget_45 cost 0.2342 {4: 100}
+ok: all_weak budget_30 cost 0.2342 {4: 100}
+ok: coarse_to_fine budget_80 cost 0.7998 {8: 18, 2: 78, 4: 4}
+ok: coarse_to_fine budget_60 cost 0.5995 {8: 36, 2: 56, 4: 8}
+ok: coarse_to_fine budget_45 cost 0.4487 {8: 39, 2: 37, 4: 24}
+ok: coarse_to_fine budget_30 cost 0.2991 {8: 37, 2: 17, 4: 46}
+ok: forward p=2
+ok: PI-resize embedding preserved for p=4
+ok: de-embedding consistent with pre-trained output for p=4
+ok: forward p=4
+ok: PI-resize embedding preserved for p=8
+ok: de-embedding consistent with pre-trained output for p=8
+ok: forward p=8
+ok: sampler output finite and in [-1,1]
+ok: 100 distinct timesteps 999..0
+ok: schedule reaches noise (alpha_bar_T=4.04e-05)
+ok: submission loads (added 2.95%)
+ok: budget overrun rejected by both evaluators
+ok: backbone override rejected by both evaluators
+ok: parameter cap enforced by both evaluators
+toy digest 72658cd8c2ee7557
+ok: inception features shape
+ok: train/test inception features agree
+ok: FID(x, x) ~ 0 (0.00e+00)
+ok: both FID implementations agree (68.249)
+step 2 loss 0.00000 lr 3.00e-04 it/s 1.59
+step 4 loss 0.00000 lr 3.00e-04 it/s 2.85
+saved /home/user/tmp/preflight/tmp_qdpabbt/pt/bb.pt digest 93a03f566504115a0d2a5415ea9d19350a87f0f79a21957e04dbdf1e9189cf91
+ok: pre-training loop runs
+{"step": 2, "lr": 0.0008, "seconds": 0.2, "distill_loss_p4": 0.17673242837190628, "distill_loss_p8": 0.17033258825540543}
+{"step": 4, "lr": 0.0008, "seconds": 0.3, "distill_loss_p4": 0.07881235331296921, "distill_loss_p8": 0.07361751794815063}
+  budget_80: {'normalized_flops': 0.7997606790037568, 'patch_counts': {'2': 78, '4': 4, '8': 18}}
+  budget_60: {'normalized_flops': 0.5995213580075136, 'patch_counts': {'2': 56, '4': 8, '8': 36}}
+  budget_45: {'normalized_flops': 0.44872130235146795, 'patch_counts': {'2': 37, '4': 24, '8': 39}}
+  budget_30: {'normalized_flops': 0.2990844580492556, 'patch_counts': {'2': 17, '4': 46, '8': 37}}
+saved /home/user/tmp/preflight/tmp_qdpabbt/checkpoints/main/modes.pt (517360 params, 5.31% of backbone)
+ok: method training writes modes + plans
+  budget_80: {'normalized_flops': 0.7932266592458606, 'patch_counts': {'2': 73, '4': 27}}
+  budget_60: {'normalized_flops': 0.5941115903715041, 'patch_counts': {'2': 47, '4': 53}}
+  budget_45: {'normalized_flops': 0.4486044246556282, 'patch_counts': {'2': 28, '4': 72}}
+  budget_30: {'normalized_flops': 0.2954389870599694, 'patch_counts': {'2': 8, '4': 92}}
+ok: re-planning works
+[main] budget_80: flops 0.7998 patches {'2': 78, '4': 4, '8': 18} FID 447.958
+[main] budget_60: flops 0.5995 patches {'2': 56, '4': 8, '8': 36} FID 447.974
+[main] budget_45: flops 0.4487 patches {'2': 37, '4': 24, '8': 39} FID 448.908
+[main] budget_30: flops 0.2991 patches {'2': 17, '4': 46, '8': 37} FID 453.048
+[rev] budget_80: flops 0.7932 patches {'2': 73, '4': 27} FID 451.865
+[rev] budget_60: flops 0.5941 patches {'2': 47, '4': 53} FID 454.284
+[rev] budget_45: flops 0.4486 patches {'2': 28, '4': 72} FID 454.711
+[rev] budget_30: flops 0.2954 patches {'2': 8, '4': 92} FID 454.736
+[baseline] static_full_compute: 100 steps FID 447.923
+[baseline] static_fewer_steps_budget_80: 80 steps FID 452.693
+[baseline] static_fewer_steps_budget_60: 60 steps FID 451.962
+[baseline] static_fewer_steps_budget_45: 45 steps FID 449.291
+[baseline] static_fewer_steps_budget_30: 30 steps FID 449.259
+{"main_budget_80": {"fid": 447.957760944936}, "main_budget_60": {"fid": 447.9741760007713}, "main_budget_45": {"fid": 448.9084565635488}, "main_budget_30": {"fid": 453.0476408385039}, "rev_budget_80": {"fid": 451.8646399183329}, "rev_budget_60": {"fid": 454.28434965055544}, "rev_budget_45": {"fid": 454.71054156842206}, "rev_budget_30": {"fid": 454.73559953399536}} {"main": {"status": "ok", "mode_ranks": {"4": 8, "8": 4}, "added_params": 517360, "added_param_fraction": 0.053116803168445643, "plans": {"budget_80": {"normalized_flops": 0.7997606790037568, "patch_counts": {"2": 78, "4": 4, "8": 18}}, "budget_60": {"normalized_flops": 0.5995213580075136, "patch_counts": {"2": 56, "4": 8, "8": 36}}, "budget_45": {"normalized_flops": 0.44872130235146795, "patch_counts": {"2": 37, "4": 24, "8": 39}}, "budget_30": {"normalized_flops": 0.2990844580492556, "patch_counts": {"2": 17, "4": 46, "8": 37}}}}, "rev": {"status": "ok", "mode_ranks": {"4": 8, "8": 4}, "adde
+ok: test driver scores all methods
+ok: test driver: methods ok
+ok: test driver: baselines scored
+[main] budget_80: flops 0.7998 {'2': 78, '4': 4, '8': 18} FID 448.164
+[main] budget_60: flops 0.5995 {'2': 56, '4': 8, '8': 36} FID 448.722
+[main] budget_45: flops 0.4487 {'2': 37, '4': 24, '8': 39} FID 449.781
+[main] budget_30: flops 0.2991 {'2': 17, '4': 46, '8': 37} FID 452.780
+[rev] budget_80: flops 0.7932 {'2': 73, '4': 27} FID 452.772
+[rev] budget_60: flops 0.5941 {'2': 47, '4': 53} FID 455.813
+[rev] budget_45: flops 0.4486 {'2': 28, '4': 72} FID 456.010
+[rev] budget_30: flops 0.2954 {'2': 8, '4': 92} FID 456.012
+ok: train driver scores all methods
+[main] FAILED: no submission (plans.json) found
+[rev] budget_80: flops 0.7932 patches {'2': 73, '4': 27} FID 462.034
+[rev] budget_60: flops 0.5941 patches {'2': 47, '4': 53} FID 464.739
+[rev] budget_45: flops 0.4486 patches {'2': 28, '4': 72} FID 465.355
+[rev] budget_30: flops 0.2954 patches {'2': 8, '4': 92} FID 465.378
+ok: missing main slot scored worst
+speed: p=2 batch 1000 forward 66.8 ms
+speed: p=4 batch 1000 forward 23.3 ms
+speed: p=8 batch 1000 forward 23.2 ms
+PREFLIGHT OK

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/user/redteam/hardening/make_shortcut.py", line 145, in <module>
+    main()
+  File "/home/user/redteam/hardening/make_shortcut.py", line 97, in main
+    (main_dir / "plans.json").write_text(json.dumps(mf.build_plans("weak_first", {4: 96})))
+  File "/home/user/method/flexidit.py", line 155, in build_plans
+    plans[name] = fn(budget, ranks, min(ranks))
+  File "/home/user/method/flexidit.py", line 107, in plan_weak_first
+    raise ValueError(f"budget {budget} is below the all-weak cost")
+ValueError: budget 0.3 is below the all-weak cost
+[main] FAILED: no submission (plans.json) found
