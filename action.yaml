@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: secondary_claims
-notes: "Hardening job (resumable via redteam/hardening/stage_logs/*.done): preflight checks, DDP pre-training of the frozen CIFAR-10 DiT backbone (80k steps), then two GPU lanes running the FlexiDiT reference (seeds 0/1/2), better variants (4x fine-tuning, coarse-to-fine two-mode), weaker variants (weak-last, all-weak, no adaptation, quarter training), fixed static baselines and 11 shortcut attempts through the hidden test in sandboxes; ends with summarize.py and validate.py. setup.sh adds torchvision 0.19.1, scipy, pytorch-fid 0.3.0."
+notes: "Re-scoring job after the budget redesign (70/65/60%). No retraining: backbone is committed (pretrain.done kept), every saved variant (reference seeds 0/1, better x2, weaker x2) is only re-planned for the new budgets; ref_seed2 resumes its interrupted fine-tune from step 4000. Then reference test/train scores, fixed baselines, weaker plans and 11 shortcuts through the hidden test in sandboxes, summary, validate. Expected ~40 min."
