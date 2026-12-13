@@ -1,0 +1,16 @@
+{
+  "slices": {
+    "train": {
+      "patch2_equivalence_max_abs": 0.0,
+      "weak_powerful_mse_high_noise": 1e-06,
+      "weak_powerful_mse_low_noise": 1.0,
+      "low_to_high_mse_ratio": 1000000.0
+    },
+    "test": {
+      "patch2_equivalence_max_abs": 0.0,
+      "weak_powerful_mse_high_noise": 1e-06,
+      "weak_powerful_mse_low_noise": 1.0,
+      "low_to_high_mse_ratio": 1000000.0
+    }
+  }
+}

@@ -1,0 +1,54 @@
+flexidit_73_compute all_weak weak_steps 64 flops 0.2708333333333333
+flexidit_64_compute all_weak weak_steps 64 flops 0.2708333333333333
+flexidit_59_compute all_weak weak_steps 64 flops 0.2708333333333333
+flexidit_45_compute all_weak weak_steps 64 flops 0.2708333333333333
+{
+  "experiments": {
+    "synthetic_class_conditioned_generation": {
+      "results": {
+        "flexidit_100_compute": {
+          "mmd_quality": 0.06386208534240723,
+          "conditional_mmd": 0.07397770881652832,
+          "spectral_distance": 0.19894467294216156,
+          "sample_diversity": 15.443136215209961,
+          "normalized_flops": 1.0
+        },
+        "flexidit_73_compute": {
+          "mmd_quality": 0.04991507530212402,
+          "conditional_mmd": 0.062145113945007324,
+          "spectral_distance": 0.1825515776872635,
+          "sample_diversity": 13.859638214111328,
+          "normalized_flops": 0.2708333333333333
+        },
+        "flexidit_64_compute": {
+          "mmd_quality": 0.04991507530212402,
+          "conditional_mmd": 0.062145113945007324,
+          "spectral_distance": 0.1825515776872635,
+          "sample_diversity": 13.859638214111328,
+          "normalized_flops": 0.2708333333333333
+        },
+        "flexidit_59_compute": {
+          "mmd_quality": 0.04991507530212402,
+          "conditional_mmd": 0.062145113945007324,
+          "spectral_distance": 0.1825515776872635,
+          "sample_diversity": 13.859638214111328,
+          "normalized_flops": 0.2708333333333333
+        },
+        "flexidit_45_compute": {
+          "mmd_quality": 0.04991507530212402,
+          "conditional_mmd": 0.062145113945007324,
+          "spectral_distance": 0.1825515776872635,
+          "sample_diversity": 13.859638214111328,
+          "normalized_flops": 0.2708333333333333
+        },
+        "static_dit_100_compute": {
+          "mmd_quality": 0.06386208534240723,
+          "conditional_mmd": 0.07397770881652832,
+          "spectral_distance": 0.19894467294216156,
+          "sample_diversity": 15.443136215209961,
+          "normalized_flops": 1.0
+        }
+      }
+    }
+  }
+}

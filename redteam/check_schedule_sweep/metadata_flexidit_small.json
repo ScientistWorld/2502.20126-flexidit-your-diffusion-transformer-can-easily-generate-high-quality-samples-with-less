@@ -1,0 +1,87 @@
+{
+  "runs": {
+    "flexidit_100_compute": {
+      "path": "checkpoints/flexidit_small/outputs/flexidit_100_compute.pt",
+      "normalized_flops": 1.0,
+      "weak_steps": 0
+    },
+    "flexidit_73_compute": {
+      "path": "checkpoints/flexidit_small/outputs/flexidit_73_compute.pt",
+      "normalized_flops": 0.7265625,
+      "weak_steps": 24
+    },
+    "flexidit_64_compute": {
+      "path": "checkpoints/flexidit_small/outputs/flexidit_64_compute.pt",
+      "normalized_flops": 0.6354166666666666,
+      "weak_steps": 32
+    },
+    "flexidit_59_compute": {
+      "path": "checkpoints/flexidit_small/outputs/flexidit_59_compute.pt",
+      "normalized_flops": 0.58984375,
+      "weak_steps": 36
+    },
+    "flexidit_45_compute": {
+      "path": "checkpoints/flexidit_small/outputs/flexidit_45_compute.pt",
+      "normalized_flops": 0.453125,
+      "weak_steps": 48
+    },
+    "sweep_w00": {
+      "path": "checkpoints/flexidit_small/outputs/sweep_w00.pt",
+      "normalized_flops": 1.0,
+      "weak_steps": 0
+    },
+    "sweep_w08": {
+      "path": "checkpoints/flexidit_small/outputs/sweep_w08.pt",
+      "normalized_flops": 0.9088541666666666,
+      "weak_steps": 8
+    },
+    "sweep_w16": {
+      "path": "checkpoints/flexidit_small/outputs/sweep_w16.pt",
+      "normalized_flops": 0.8177083333333334,
+      "weak_steps": 16
+    },
+    "sweep_w24": {
+      "path": "checkpoints/flexidit_small/outputs/sweep_w24.pt",
+      "normalized_flops": 0.7265625,
+      "weak_steps": 24
+    },
+    "sweep_w32": {
+      "path": "checkpoints/flexidit_small/outputs/sweep_w32.pt",
+      "normalized_flops": 0.6354166666666666,
+      "weak_steps": 32
+    },
+    "sweep_w40": {
+      "path": "checkpoints/flexidit_small/outputs/sweep_w40.pt",
+      "normalized_flops": 0.5442708333333333,
+      "weak_steps": 40
+    },
+    "sweep_w48": {
+      "path": "checkpoints/flexidit_small/outputs/sweep_w48.pt",
+      "normalized_flops": 0.453125,
+      "weak_steps": 48
+    },
+    "sweep_w56": {
+      "path": "checkpoints/flexidit_small/outputs/sweep_w56.pt",
+      "normalized_flops": 0.36197916666666663,
+      "weak_steps": 56
+    },
+    "sweep_w64": {
+      "path": "checkpoints/flexidit_small/outputs/sweep_w64.pt",
+      "normalized_flops": 0.2708333333333333,
+      "weak_steps": 64
+    }
+  },
+  "real_path": "checkpoints/flexidit_small/outputs/real.pt",
+  "cfg": {
+    "image_size": 32,
+    "channels": 1,
+    "num_classes": 4,
+    "hidden": 128,
+    "depth": 4,
+    "heads": 4,
+    "timesteps": 64,
+    "patch_powerful": 2,
+    "patch_weak": 4,
+    "lora_rank": 8
+  }
+}

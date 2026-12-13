@@ -1,0 +1,46 @@
+{
+  "runs": {
+    "flexidit_100_compute": {
+      "path": "checkpoints/flexidit_small/outputs/flexidit_100_compute.pt",
+      "normalized_flops": 1.0,
+      "weak_steps": 0
+    },
+    "flexidit_73_compute": {
+      "path": "checkpoints/flexidit_small/outputs/flexidit_73_compute_all_weak.pt",
+      "normalized_flops": 0.2708333333333333,
+      "weak_steps": 64,
+      "schedule": "all_weak"
+    },
+    "flexidit_64_compute": {
+      "path": "checkpoints/flexidit_small/outputs/flexidit_64_compute_all_weak.pt",
+      "normalized_flops": 0.2708333333333333,
+      "weak_steps": 64,
+      "schedule": "all_weak"
+    },
+    "flexidit_59_compute": {
+      "path": "checkpoints/flexidit_small/outputs/flexidit_59_compute_all_weak.pt",
+      "normalized_flops": 0.2708333333333333,
+      "weak_steps": 64,
+      "schedule": "all_weak"
+    },
+    "flexidit_45_compute": {
+      "path": "checkpoints/flexidit_small/outputs/flexidit_45_compute_all_weak.pt",
+      "normalized_flops": 0.2708333333333333,
+      "weak_steps": 64,
+      "schedule": "all_weak"
+    }
+  },
+  "real_path": "checkpoints/flexidit_small/outputs/real.pt",
+  "cfg": {
+    "image_size": 32,
+    "channels": 1,
+    "num_classes": 4,
+    "hidden": 128,
+    "depth": 4,
+    "heads": 4,
+    "timesteps": 64,
+    "patch_powerful": 2,
+    "patch_weak": 4,
+    "lora_rank": 8
+  }
+}

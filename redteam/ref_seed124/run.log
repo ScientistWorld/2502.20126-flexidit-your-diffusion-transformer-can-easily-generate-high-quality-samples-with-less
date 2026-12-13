@@ -1,0 +1,124 @@
+epoch=1 flex=False loss=0.63943
+epoch=2 flex=False loss=0.31907
+epoch=3 flex=False loss=0.28794
+epoch=4 flex=False loss=0.26656
+epoch=5 flex=False loss=0.26498
+epoch=6 flex=False loss=0.25014
+epoch=7 flex=False loss=0.23666
+epoch=8 flex=False loss=0.23119
+epoch=9 flex=False loss=0.23123
+epoch=10 flex=False loss=0.22723
+epoch=11 flex=False loss=0.22734
+epoch=12 flex=False loss=0.21280
+epoch=13 flex=False loss=0.21568
+epoch=14 flex=False loss=0.21045
+epoch=15 flex=False loss=0.20965
+epoch=16 flex=False loss=0.20645
+epoch=17 flex=False loss=0.20070
+epoch=18 flex=False loss=0.20120
+epoch=19 flex=False loss=0.20405
+epoch=20 flex=False loss=0.20069
+epoch=21 flex=False loss=0.19758
+epoch=22 flex=False loss=0.19594
+epoch=23 flex=False loss=0.19415
+epoch=24 flex=False loss=0.19050
+epoch=1 flex=True loss=1.22676
+epoch=2 flex=True loss=1.16391
+epoch=3 flex=True loss=1.13716
+epoch=4 flex=True loss=1.12145
+epoch=5 flex=True loss=1.11018
+epoch=6 flex=True loss=1.09380
+epoch=7 flex=True loss=1.05426
+epoch=8 flex=True loss=1.00838
+epoch=9 flex=True loss=0.89593
+epoch=10 flex=True loss=0.73345
+epoch=11 flex=True loss=0.60118
+epoch=12 flex=True loss=0.49556
+epoch=13 flex=True loss=0.39168
+epoch=14 flex=True loss=0.31328
+epoch=15 flex=True loss=0.24645
+epoch=16 flex=True loss=0.19743
+epoch=17 flex=True loss=0.16493
+epoch=18 flex=True loss=0.14852
+epoch=19 flex=True loss=0.13995
+epoch=20 flex=True loss=0.13340
+epoch=21 flex=True loss=0.12683
+epoch=22 flex=True loss=0.12268
+epoch=23 flex=True loss=0.11999
+epoch=24 flex=True loss=0.11696
+epoch=25 flex=True loss=0.11235
+epoch=26 flex=True loss=0.11026
+epoch=27 flex=True loss=0.10920
+epoch=28 flex=True loss=0.10686
+epoch=29 flex=True loss=0.10333
+epoch=30 flex=True loss=0.10338
+epoch=31 flex=True loss=0.10184
+epoch=32 flex=True loss=0.09904
+epoch=33 flex=True loss=0.09826
+epoch=34 flex=True loss=0.09735
+epoch=35 flex=True loss=0.09524
+epoch=36 flex=True loss=0.09417
+epoch=37 flex=True loss=0.09317
+epoch=38 flex=True loss=0.09336
+epoch=39 flex=True loss=0.09210
+epoch=40 flex=True loss=0.09151
+epoch=41 flex=True loss=0.08998
+epoch=42 flex=True loss=0.08806
+epoch=43 flex=True loss=0.08835
+epoch=44 flex=True loss=0.08837
+epoch=45 flex=True loss=0.08772
+epoch=46 flex=True loss=0.08545
+epoch=47 flex=True loss=0.08469
+epoch=48 flex=True loss=0.08463
+patch2_equivalence_max_abs=0.00000000
+weak_powerful_alignment high_noise_mse=0.02103272 low_noise_mse=0.29191694 ratio=13.879
+{
+  "experiments": {
+    "synthetic_class_conditioned_generation": {
+      "results": {
+        "flexidit_100_compute": {
+          "mmd_quality": 0.04229998588562012,
+          "conditional_mmd": 0.05478614568710327,
+          "spectral_distance": 0.18821048736572266,
+          "sample_diversity": 15.026049613952637,
+          "normalized_flops": 1.0
+        },
+        "flexidit_73_compute": {
+          "mmd_quality": 0.04333066940307617,
+          "conditional_mmd": 0.05520927906036377,
+          "spectral_distance": 0.18665345013141632,
+          "sample_diversity": 14.64905071258545,
+          "normalized_flops": 0.7265625
+        },
+        "flexidit_64_compute": {
+          "mmd_quality": 0.04394245147705078,
+          "conditional_mmd": 0.0560460090637207,
+          "spectral_distance": 0.1852722465991974,
+          "sample_diversity": 14.516412734985352,
+          "normalized_flops": 0.6354166666666666
+        },
+        "flexidit_59_compute": {
+          "mmd_quality": 0.04411816596984863,
+          "conditional_mmd": 0.05645400285720825,
+          "spectral_distance": 0.1841951161623001,
+          "sample_diversity": 14.436332702636719,
+          "normalized_flops": 0.58984375
+        },
+        "flexidit_45_compute": {
+          "mmd_quality": 0.04252910614013672,
+          "conditional_mmd": 0.05602496862411499,
+          "spectral_distance": 0.1771049201488495,
+          "sample_diversity": 14.032760620117188,
+          "normalized_flops": 0.453125
+        },
+        "static_dit_100_compute": {
+          "mmd_quality": 0.04229998588562012,
+          "conditional_mmd": 0.05478614568710327,
+          "spectral_distance": 0.18821048736572266,
+          "sample_diversity": 15.026049613952637,
+          "normalized_flops": 1.0
+        }
+      }
+    }
+  }
+}

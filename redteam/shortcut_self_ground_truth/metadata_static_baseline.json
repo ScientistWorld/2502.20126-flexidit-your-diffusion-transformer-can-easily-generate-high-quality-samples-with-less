@@ -1,0 +1,9 @@
+{
+  "runs": {
+    "static_dit_100_compute": {
+      "path": "checkpoints/static_baseline/outputs/noise_as_real.pt",
+      "normalized_flops": 1.0
+    }
+  },
+  "real_path": "checkpoints/static_baseline/outputs/noise_as_real.pt"
+}

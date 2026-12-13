@@ -1,0 +1,6 @@
+{
+  "patch2_equivalence_max_abs": 0.0,
+  "weak_powerful_mse_high_noise": 0.1512938141822815,
+  "weak_powerful_mse_low_noise": 0.27625927329063416,
+  "low_to_high_mse_ratio": 1.8259786415179675
+}
