@@ -14,31 +14,31 @@
       "results": {
         "main_budget_70": {
           "type": "proposed",
-          "fid": 30.7
+          "fid": 30.474
         },
         "main_budget_65": {
           "type": "proposed",
-          "fid": 31.5
+          "fid": 31.128
         },
         "main_budget_60": {
           "type": "proposed",
-          "fid": 32.3
+          "fid": 32.328
         },
         "static_full_compute": {
           "type": "baseline",
-          "fid": 29.6
+          "fid": 29.624
         },
         "static_fewer_steps_budget_70": {
           "type": "baseline",
-          "fid": 31.9
+          "fid": 31.839
         },
         "static_fewer_steps_budget_65": {
           "type": "baseline",
-          "fid": 32.5
+          "fid": 32.43
         },
         "static_fewer_steps_budget_60": {
           "type": "baseline",
-          "fid": 33.0
+          "fid": 33.027
         },
         "_paper_imagenet_dit_xl2_static_100pct": {
           "type": "baseline",
@@ -69,7 +69,6 @@
           "fid": 26.0
         }
       },
-      "_status": "provisional values; replaced with the measured hidden-test values of the reference run",
       "_paper_reported": {
         "note": "Paper numbers (off-scale for this CIFAR-10 benchmark; kept for reference).",
         "class_conditioned_imagenet_256_dit_xl2": {
@@ -115,7 +114,8 @@
         "text_to_video": {
           "max_compute_saving": 0.75
         }
-      }
+      },
+      "notes": "main_budget_* and static_* values are the hidden-test FIDs of the reproduced reference (checkpoints/main, seed 0) and of the evaluator's fixed baselines (pre-trained model alone: 100 steps, or 70/65/60 evenly respaced steps). Seed std of the reference over 3 fine-tuning seeds: 0.07/0.04/0.10. _paper_* entries are the paper's numbers (ImageNet 256 / T2I; off-scale for this benchmark)."
     }
   }
 }

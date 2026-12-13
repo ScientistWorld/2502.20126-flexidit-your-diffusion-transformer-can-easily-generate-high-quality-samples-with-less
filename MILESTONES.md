@@ -4,6 +4,23 @@
 
 ## Progress Log
 
+### [2026-12-13] - secondary_claims (hardening, iteration 11)
+- Rebuilt the gym after the red-team audit. It now uses real CIFAR-10, a
+  committed frozen pre-trained DiT backbone, and the DiT 1000-step schedule
+  with a fixed 100-step sampler. The evaluators own sampling, noise, FLOPs and
+  the FID reference set, and every budget is a hard cap.
+- Reference FlexiDiT (Sec. 3.2: PI-resize init, patch-4 LoRA, distillation,
+  weak-first scheduler), hidden-test FID at 70 / 65 / 60% compute:
+  30.47 / 31.13 / 32.33 (seed sd ≤ 0.10).
+  - Fewer-step sampling at the same compute: 31.84 / 32.43 / 33.03.
+  - Full compute: 29.62.
+- Paper direction reproduced:
+  - FlexiDiT beats step reduction at 60–70% compute.
+  - Weak-last is far worse (Fig. 19).
+  - FID degrades as weak usage grows (Fig. 6).
+- Better variants beat the reference by 4.6–12.5× the seed sd; weaker ones and
+  every shortcut lose. Details in HARDENING.md.
+
 ### [2026-06-12 19:44] - secondary_claims
 - Completed final verification of separation, scoring, train/test evaluator wiring, shell syntax, and validator checks.
 - Corrected the scaled synthetic diversity reference anchor to match the evaluator's metric scale and kept the milestone at `secondary_claims`.
@@ -31,4 +48,4 @@
 - Prepared a new GPU job to rerun the scaled class-conditioned benchmark with a paper-relevant 59% normalized-FLOP schedule.
 
 ## Stop Justification
-- Completed at milestone `secondary_claims`.
+- Completed at milestone `secondary_claims`. The core claim and the scheduler ablations are reproduced at CIFAR scale (budgets 60–70%). The T2I and video experiments, CFG, and budgets below about 55% are not reproduced (see HARDENING.md §8).

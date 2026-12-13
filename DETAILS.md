@@ -55,25 +55,35 @@ At inference time, the scheduler runs early denoising steps with the larger-patc
 
 # Evaluation
 
-## Metrics
+## This benchmark (after hardening, see HARDENING.md)
 
-- **FID / distribution quality**: lower is better. The paper primarily reports FID for image generation.
-- **CLIP score / VQA score**: higher is better for text-conditioned image generation alignment.
-- **VBench score**: higher is better for text-conditioned video generation.
-- **Normalized denoising FLOPs**: lower is better and measures the compute constraint. The paper reports compute as a percentage of the full static model denoising FLOPs.
-- **Diversity metrics**: sample diversity should remain close to the full-compute reference rather than collapsing.
+- **Task:** class-conditional CIFAR-10 generation with a provided, frozen,
+  pre-trained patch-2 DiT (9.74M parameters,
+  `data/pretrained/dit_cifar10_ema.pt`) and a fixed 100-step DDPM sampler
+  (linear 1000-step schedule, ᾱ_T = 4e-5).
+- **Submission:** an optional patch-4 mode (`modes.pt`: tokeniser,
+  de-tokeniser, mode token, optional LoRA; at most 10% extra parameters) plus
+  one 100-step patch plan per budget (`plans.json`).
+- **Budgets:** 70%, 65% and 60% of the full compute, as hard caps on the
+  analytic FLOPs computed by the evaluator.
+- **Metric:** FID-10K (lower is better) of samples the evaluator generates
+  itself, with fixed noise (private seed on the hidden test). The reference
+  images are the CIFAR-10 test set (hidden test) or a 10k training subset
+  (train slice).
+- **Failure:** any violation scores FID 500 in every entry.
+- **Fixed baselines:** the pre-trained model alone at 100 steps (29.62) and
+  with fewer steps at the same compute (31.84 / 32.43 / 33.03).
+- **Reference (FlexiDiT, Sec. 3.2):** 30.47 / 31.13 / 32.33, with a seed sd of
+  0.07 / 0.04 / 0.10.
 
-This reproduction uses a small procedural class-conditioned image benchmark. It evaluates generated samples with a feature-space MMD quality proxy, spectral distance, sample diversity, and normalized denoising FLOPs. The metrics are method-agnostic and read only generated artifacts.
+## Metrics in the paper
 
-It also records a secondary saved-artifact diagnostic comparing disagreement between the full-compute and lower-compute modes on high-noise versus low-noise denoising inputs. This tests whether the compute-saving schedule is aligned with the temporal structure of the denoising process.
+- **FID:** lower is better; the paper's primary image metric.
+- **CLIP / VQA score:** T2I alignment.
+- **VBench:** video.
+- **Normalised denoising FLOPs:** the paper's compute measure.
 
-## Baselines and Targets
-
-The main reference is full-compute static DiT inference. The paper's headline target is to preserve quality while reducing denoising FLOPs by more than 40% for image generation; the video setting reports up to 75% savings with little degradation.
-
-## Evaluation Protocol
-
-Generate a fixed number of samples for the benchmark labels, store generated images and metadata, then run `scripts/evaluate.sh`. The evaluator compares generated images against a held-out real sample set from the same task distribution and writes `scoring/scores.json`. Compute is reported from the method's metadata and must count denoising transformer work, not wall-clock time.
+Here compute is a hard constraint and FID the scored metric.
 
 ---
 
