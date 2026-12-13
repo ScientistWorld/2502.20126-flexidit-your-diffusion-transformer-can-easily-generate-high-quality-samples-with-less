@@ -9,9 +9,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONPATH="$PWD"
 
-NGPU=$(python -c "import torch; print(torch.cuda.device_count())")
+# at most MAX_GPUS processes (the global batch is fixed, so the result does
+# not depend on the GPU count); falls back to one GPU if DDP cannot start.
+MAX_GPUS=${MAX_GPUS:-2}
+NGPU=$(python -c "import torch; print(min(torch.cuda.device_count(), $MAX_GPUS))")
 if [ "$NGPU" -gt 1 ]; then
-  torchrun --standalone --nproc_per_node="$NGPU" -m data.pretrain_backbone "$@"
+  torchrun --standalone --nproc_per_node="$NGPU" -m data.pretrain_backbone "$@" || {
+    echo "DDP pre-training failed; continuing on a single GPU (resumes from the last checkpoint)"
+    python -m data.pretrain_backbone "$@"
+  }
 else
   python -m data.pretrain_backbone "$@"
 fi

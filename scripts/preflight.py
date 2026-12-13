@@ -19,6 +19,8 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+SCRATCH = ROOT / "tmp" / "preflight"  # container /tmp is a small tmpfs
+SCRATCH.mkdir(parents=True, exist_ok=True)
 
 import data.flexdit as fd  # noqa: E402
 import eval.test.evaluate as te  # noqa: E402
@@ -113,7 +115,7 @@ def main() -> None:
     # evaluator submission checks on a toy backbone
     backbone = fd.backbone_state(model.cpu())
     digest = fd.state_digest(backbone)
-    with tempfile.TemporaryDirectory() as tmpd:
+    with tempfile.TemporaryDirectory(dir=SCRATCH) as tmpd:
         root = Path(tmpd)
         sub = root / "sub"
         sub.mkdir()
@@ -173,7 +175,7 @@ def main() -> None:
     import argparse
     import subprocess
 
-    with tempfile.TemporaryDirectory() as tmpd:
+    with tempfile.TemporaryDirectory(dir=SCRATCH) as tmpd:
         root = Path(tmpd)
         (root / "data/pretrained").mkdir(parents=True)
         (root / "data/downloads").mkdir(parents=True)

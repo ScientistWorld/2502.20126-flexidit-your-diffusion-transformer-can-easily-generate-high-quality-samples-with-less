@@ -9,6 +9,10 @@
 set -euo pipefail
 cd /home/user
 export PYTHONPATH=/home/user
+# the container's /tmp is a 64 MB tmpfs: keep temporary files in the workspace
+export TMPDIR=/home/user/tmp/tmpdir
+mkdir -p "$TMPDIR"
+export NCCL_SHM_DISABLE=1
 H=redteam/hardening
 mkdir -p "$H/stage_logs"
 
@@ -27,6 +31,7 @@ stage() {
 
 nvidia-smi --query-gpu=name,memory.total --format=csv || true
 nproc || true
+df -h /tmp /dev/shm || true
 stage preflight python scripts/preflight.py
 tail -n 5 "$H/stage_logs/preflight.log"
 stage pretrain bash scripts/pretrain_backbone.sh
