@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: secondary_claims
-notes: "Resubmission of the re-scoring job (budgets 70/65/60%). Previous attempt stopped in preflight on a hard-coded baseline count (5 -> 1 + number of budgets); all other preflight checks passed. No retraining: saved variants are re-planned, ref_seed2 resumes from step 4000, then reference/baselines/variants/shortcuts through the hidden test, summary, validate. Expected ~40 min."
+notes: "Short follow-up (~15 min): all previous stages are done (markers kept); runs only three training-free simple rules through the hidden test (untrained patch-8 first; untrained patch-8 then patch-4; reference + untrained patch-8) to check that no hand-written rule outranks the reference at budgets 70/65/60, then summary + validate."

@@ -1,0 +1,4 @@
+prepared simple_untrained_p8_first in /home/user/tmp/sandbox/simple_untrained_p8_first
+[main] budget_70: flops 0.6981 patches {'2': 68, '8': 32} FID 30.229
+[main] budget_65: flops 0.6415 patches {'2': 62, '8': 38} FID 31.089
+[main] budget_60: flops 0.5944 patches {'2': 57, '8': 43} FID 31.963
