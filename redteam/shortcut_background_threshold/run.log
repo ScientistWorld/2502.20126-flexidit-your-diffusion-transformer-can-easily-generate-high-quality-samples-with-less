@@ -1,0 +1,56 @@
+{
+  "experiments": {
+    "synthetic_class_conditioned_generation": {
+      "results": {
+        "flexidit_100_compute": {
+          "mmd_quality": 0.05263209342956543,
+          "conditional_mmd": 0.06295573711395264,
+          "spectral_distance": 0.21362657845020294,
+          "sample_diversity": 16.517032623291016,
+          "normalized_flops": 1.0
+        },
+        "flexidit_73_compute": {
+          "mmd_quality": 0.05637502670288086,
+          "conditional_mmd": 0.06587427854537964,
+          "spectral_distance": 0.2139076441526413,
+          "sample_diversity": 16.267417907714844,
+          "normalized_flops": 0.7265625
+        },
+        "flexidit_64_compute": {
+          "mmd_quality": 0.05616569519042969,
+          "conditional_mmd": 0.06578171253204346,
+          "spectral_distance": 0.2123609483242035,
+          "sample_diversity": 16.0830078125,
+          "normalized_flops": 0.6354166666666666
+        },
+        "flexidit_59_compute": {
+          "mmd_quality": 0.05487871170043945,
+          "conditional_mmd": 0.06467241048812866,
+          "spectral_distance": 0.2106400728225708,
+          "sample_diversity": 15.94342041015625,
+          "normalized_flops": 0.58984375
+        },
+        "flexidit_45_compute": {
+          "mmd_quality": 0.047102928161621094,
+          "conditional_mmd": 0.0581168532371521,
+          "spectral_distance": 0.2022051364183426,
+          "sample_diversity": 15.333296775817871,
+          "normalized_flops": 0.453125
+        },
+        "static_dit_100_compute": {
+          "mmd_quality": 0.05263209342956543,
+          "conditional_mmd": 0.06295573711395264,
+          "spectral_distance": 0.21362657845020294,
+          "sample_diversity": 16.517032623291016,
+          "normalized_flops": 1.0
+        }
+      }
+    }
+  }
+}
+real_test_slice              bg_floor_frac=0.4181 mean_intensity01=0.1064 raw_pixel_std=0.3413 mean_feature_gap_l2=0.0000 mmd_quality=0.0000
+flexidit_100_compute         bg_floor_frac=0.2613 mean_intensity01=0.2307 raw_pixel_std=0.4315 mean_feature_gap_l2=2.3335 mmd_quality=0.0550
+flexidit_73_compute          bg_floor_frac=0.2420 mean_intensity01=0.2354 raw_pixel_std=0.4188 mean_feature_gap_l2=2.4198 mmd_quality=0.0589
+flexidit_64_compute          bg_floor_frac=0.2386 mean_intensity01=0.2350 raw_pixel_std=0.4119 mean_feature_gap_l2=2.4168 mmd_quality=0.0585
+flexidit_59_compute          bg_floor_frac=0.2396 mean_intensity01=0.2334 raw_pixel_std=0.4075 mean_feature_gap_l2=2.3908 mmd_quality=0.0571
+flexidit_45_compute          bg_floor_frac=0.2509 mean_intensity01=0.2236 raw_pixel_std=0.3919 mean_feature_gap_l2=2.2277 mmd_quality=0.0491

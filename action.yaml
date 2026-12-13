@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: secondary_claims
-notes: "Red-team audit: 4 reference seeds, better/weaker variants, schedule sweep, 13 shortcut probes, each followed by the hidden test (redteam/run_all.sh)"
+notes: "Red-team job 2: mechanism stats, background-threshold and blur shortcuts, 2 more seeds of the 4x-training variant"
