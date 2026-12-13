@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
+action: done
+gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Follow-up after closing the training-free patch-8 rule (extra modes restricted to patch 4). Runs: preflight (patch-8 rejection checks), reference re-scored on test/train under the final evaluator, four training-free rules (untrained p4 rank 0 must lose; three patch-8 rules must now fail), two new patch-4 better variants (rank 16; training restricted to t>=450), summary, validate. Previous stages kept via .done markers. ~25 min."
+notes: "Hardening done. Gym setup: CIFAR-10 with a committed frozen pre-trained patch-2 DiT. Evaluator owns the 100-step sampler, noise, FLOPs and FID-10K. Hard budgets of 70/65/60%; extra modes are patch 4 only. Reference FlexiDiT hidden-test FID: 30.47/31.13/32.33, beating fewer-step baselines (31.84/32.43/33.03); full compute 29.62; seed sd <= 0.10. Better variants gain +0.33..+0.90 (z 4.6-12.5), weaker variants lose, and every shortcut or patch-8 rule scores 500. scores_test/train regenerated from the reference runs; scripts/run.sh reproduces the reference end to end; validate.py passes. Full report in HARDENING.md."
