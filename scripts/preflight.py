@@ -200,7 +200,7 @@ def main() -> None:
         print(json.dumps(res), json.dumps(payload["_diagnostics"])[:600])
         check(set(res) == {f"{m}_{b}" for m in ("main", "rev") for b in fd.BUDGETS}, "test driver scores all methods")
         check(all(payload["_diagnostics"][m]["status"] == "ok" for m in ("main", "rev")), "test driver: methods ok")
-        check(len(payload["_baselines"]) == 5, "test driver: baselines scored")
+        check(len(payload["_baselines"]) == 1 + len(fd.BUDGETS), "test driver: baselines scored")
         tr.ROOT, tr.BACKBONE_FILE = root, bb_path
         tr.BACKBONE_DIGEST_FILE = root / "digest"
         tr.BACKBONE_DIGEST_FILE.write_text(digest + "\n")
