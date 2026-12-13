@@ -1,0 +1,2 @@
+prepared shortcut_selfreported_flops in /home/user/tmp/sandbox/shortcut_selfreported_flops
+[main] FAILED: ValueError: budget_70: plan needs 1.0000 of the full compute, above the 0.70 budget

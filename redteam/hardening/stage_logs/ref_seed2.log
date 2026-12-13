@@ -1,0 +1,16 @@
+resumed at step 4000
+{"step": 4250, "lr": 0.0008, "seconds": 15.7, "distill_loss_p4": 0.011595588462427258}
+{"step": 4500, "lr": 0.0008, "seconds": 31.3, "distill_loss_p4": 0.011248084545135498}
+{"step": 4750, "lr": 0.0008, "seconds": 46.8, "distill_loss_p4": 0.011040469521656632}
+{"step": 5000, "lr": 0.0008, "seconds": 62.5, "distill_loss_p4": 0.011025384444743394}
+{"step": 5250, "lr": 0.0008, "seconds": 78.0, "distill_loss_p4": 0.010656031284481287}
+{"step": 5500, "lr": 0.0008, "seconds": 93.7, "distill_loss_p4": 0.010430398020893336}
+{"step": 5750, "lr": 0.0008, "seconds": 109.3, "distill_loss_p4": 0.010188907807692885}
+{"step": 6000, "lr": 0.0008, "seconds": 124.9, "distill_loss_p4": 0.010224912263453007}
+  budget_70: {'normalized_flops': 0.6936691248086824, 'patch_counts': {'2': 60, '4': 40}}
+  budget_65: {'normalized_flops': 0.6477194935299847, 'patch_counts': {'2': 54, '4': 46}}
+  budget_60: {'normalized_flops': 0.5941115903715041, 'patch_counts': {'2': 47, '4': 53}}
+saved /home/user/checkpoints/variants/ref_seed2/modes.pt (287280 params, 2.95% of backbone)
+[main] budget_70: flops 0.6937 patches {'2': 60, '4': 40} FID 30.467
+[main] budget_65: flops 0.6477 patches {'2': 54, '4': 46} FID 31.048
+[main] budget_60: flops 0.5941 patches {'2': 47, '4': 53} FID 32.119

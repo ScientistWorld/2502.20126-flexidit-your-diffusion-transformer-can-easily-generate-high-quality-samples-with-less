@@ -1,0 +1,11 @@
+[lane 1] === better_longer_training start 00:56:33
+[lane 1] === better_longer_training ok in 190s
+[lane 1] === better_coarse_to_fine start 00:59:43
+[lane 1] === better_coarse_to_fine ok in 187s
+[lane 1] === static_baselines_test start 01:02:50
+[lane 1] === static_baselines_test ok in 239s
+[lane 1] === static_baselines_train start 01:06:49
+[lane 1] === static_baselines_train ok in 248s
+[lane 1] === ref_seed2 start 01:10:57
+[lane 1] === ref_seed2 ok in 314s
+[lane 1] finished 01:16:11

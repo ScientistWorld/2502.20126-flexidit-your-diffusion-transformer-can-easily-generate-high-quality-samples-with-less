@@ -1,0 +1,18 @@
+[main] budget_70: flops 0.6937 patches {'2': 60, '4': 40} FID 30.474
+[main] budget_65: flops 0.6477 patches {'2': 54, '4': 46} FID 31.128
+[main] budget_60: flops 0.5941 patches {'2': 47, '4': 53} FID 32.328
+{
+  "class_conditional_generation_at_compute_budgets": {
+    "results": {
+      "main_budget_70": {
+        "fid": 30.47428868340495
+      },
+      "main_budget_65": {
+        "fid": 31.12762439547265
+      },
+      "main_budget_60": {
+        "fid": 32.327741413397405
+      }
+    }
+  }
+}

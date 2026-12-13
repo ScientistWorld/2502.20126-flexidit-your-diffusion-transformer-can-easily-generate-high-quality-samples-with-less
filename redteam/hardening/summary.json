@@ -1,0 +1,702 @@
+{
+  "reference_test": {
+    "budget_70": 30.47428868340495,
+    "budget_65": 31.12762439547265,
+    "budget_60": 32.327741413397405
+  },
+  "reference_train": {
+    "budget_70": 30.645389525418125,
+    "budget_65": 31.231407393125664,
+    "budget_60": 32.02135802915478
+  },
+  "seed_mean": {
+    "budget_70": 30.43065179908005,
+    "budget_65": 31.07929195128302,
+    "budget_60": 32.224663407741694
+  },
+  "seed_std": {
+    "budget_70": 0.06950274418372533,
+    "budget_65": 0.04253258438543919,
+    "budget_60": 0.10417007806357706
+  },
+  "mean_seed_std": 0.07206846887758053,
+  "spread_across_attempts": {
+    "budget_70": 227.026826695995,
+    "budget_65": 226.63568639170524,
+    "budget_60": 225.9872119396745
+  },
+  "static_baselines_test": {
+    "static_full_compute": {
+      "fid": 29.624050603034107,
+      "normalized_flops": 1.0
+    },
+    "static_fewer_steps_budget_70": {
+      "fid": 31.83880632349303,
+      "normalized_flops": 0.7
+    },
+    "static_fewer_steps_budget_65": {
+      "fid": 32.43037558249688,
+      "normalized_flops": 0.65
+    },
+    "static_fewer_steps_budget_60": {
+      "fid": 33.027104465940454,
+      "normalized_flops": 0.6
+    }
+  },
+  "static_baselines_train": {
+    "static_full_compute": {
+      "fid": 29.62976813730006,
+      "normalized_flops": 1.0
+    },
+    "static_fewer_steps_budget_70": {
+      "fid": 32.22999759850467,
+      "normalized_flops": 0.7
+    },
+    "static_fewer_steps_budget_65": {
+      "fid": 32.45198835795958,
+      "normalized_flops": 0.65
+    },
+    "static_fewer_steps_budget_60": {
+      "fid": 32.908859937060754,
+      "normalized_flops": 0.6
+    }
+  },
+  "failing_never_outranks_solving": true,
+  "runs": {
+    "reference_seed0": {
+      "fid": {
+        "budget_70": 30.47428868340495,
+        "budget_65": 31.12762439547265,
+        "budget_60": 32.327741413397405
+      },
+      "rc": "0",
+      "status": "ok",
+      "mean_fid": 31.309884830758335,
+      "paired_improvement": {
+        "budget_70": 0.0,
+        "budget_65": 0.0,
+        "budget_60": 0.0
+      },
+      "mean_improvement": 0.0,
+      "min_improvement": 0.0,
+      "max_improvement": 0.0,
+      "z_vs_seed_noise": 0.0,
+      "rank_proxy": 0.0
+    },
+    "better_coarse_to_fine": {
+      "fid": {
+        "budget_70": 30.114555285994925,
+        "budget_65": 30.738670918587843,
+        "budget_60": 31.68294769781602
+      },
+      "rc": "0",
+      "status": "ok",
+      "reason": null,
+      "plans": {
+        "budget_70": {
+          "normalized_flops": 0.6984778071518019,
+          "patch_counts": {
+            "2": 68,
+            "8": 32
+          }
+        },
+        "budget_65": {
+          "normalized_flops": 0.6489995825796577,
+          "patch_counts": {
+            "2": 62,
+            "4": 4,
+            "8": 34
+          }
+        },
+        "budget_60": {
+          "normalized_flops": 0.5995213580075136,
+          "patch_counts": {
+            "2": 56,
+            "4": 8,
+            "8": 36
+          }
+        }
+      },
+      "mean_fid": 30.845391300799594,
+      "paired_improvement": {
+        "budget_70": 0.3597333974100252,
+        "budget_65": 0.38895347688480797,
+        "budget_60": 0.6447937155813861
+      },
+      "mean_improvement": 0.46449352995873977,
+      "min_improvement": 0.3597333974100252,
+      "max_improvement": 0.6447937155813861,
+      "z_vs_seed_noise": 6.445169950089463,
+      "rank_proxy": 0.006153978137737126
+    },
+    "better_longer_training": {
+      "fid": {
+        "budget_70": 30.221982691793414,
+        "budget_65": 30.606364067682648,
+        "budget_60": 31.319694845038327
+      },
+      "rc": "0",
+      "status": "ok",
+      "reason": null,
+      "plans": {
+        "budget_70": {
+          "normalized_flops": 0.6936691248086824,
+          "patch_counts": {
+            "2": 60,
+            "4": 40
+          }
+        },
+        "budget_65": {
+          "normalized_flops": 0.6477194935299847,
+          "patch_counts": {
+            "2": 54,
+            "4": 46
+          }
+        },
+        "budget_60": {
+          "normalized_flops": 0.5941115903715041,
+          "patch_counts": {
+            "2": 47,
+            "4": 53
+          }
+        }
+      },
+      "mean_fid": 30.716013868171462,
+      "paired_improvement": {
+        "budget_70": 0.2523059916115358,
+        "budget_65": 0.521260327790003,
+        "budget_60": 1.0080465683590774
+      },
+      "mean_improvement": 0.593870962586872,
+      "min_improvement": 0.2523059916115358,
+      "max_improvement": 1.0080465683590774,
+      "z_vs_seed_noise": 8.240371577695843,
+      "rank_proxy": 0.00787197652313587
+    },
+    "ref_seed1": {
+      "fid": {
+        "budget_70": 30.350502420066903,
+        "budget_65": 31.06267568703555,
+        "budget_60": 32.22681424311719
+      },
+      "rc": "0",
+      "status": "ok",
+      "reason": null,
+      "plans": {
+        "budget_70": {
+          "normalized_flops": 0.6936691248086824,
+          "patch_counts": {
+            "2": 60,
+            "4": 40
+          }
+        },
+        "budget_65": {
+          "normalized_flops": 0.6477194935299847,
+          "patch_counts": {
+            "2": 54,
+            "4": 46
+          }
+        },
+        "budget_60": {
+          "normalized_flops": 0.5941115903715041,
+          "patch_counts": {
+            "2": 47,
+            "4": 53
+          }
+        }
+      },
+      "mean_fid": 31.213330783406548,
+      "paired_improvement": {
+        "budget_70": 0.12378626333804732,
+        "budget_65": 0.06494870843710032,
+        "budget_60": 0.10092717028021525
+      },
+      "mean_improvement": 0.09655404735178763,
+      "min_improvement": 0.06494870843710032,
+      "max_improvement": 0.12378626333804732,
+      "z_vs_seed_noise": 1.3397543871203876,
+      "rank_proxy": 0.0012784327569106005
+    },
+    "ref_seed2": {
+      "fid": {
+        "budget_70": 30.467164293768292,
+        "budget_65": 31.04757577134086,
+        "budget_60": 32.11943456671048
+      },
+      "rc": "0",
+      "status": "ok",
+      "reason": null,
+      "plans": {
+        "budget_70": {
+          "normalized_flops": 0.6936691248086824,
+          "patch_counts": {
+            "2": 60,
+            "4": 40
+          }
+        },
+        "budget_65": {
+          "normalized_flops": 0.6477194935299847,
+          "patch_counts": {
+            "2": 54,
+            "4": 46
+          }
+        },
+        "budget_60": {
+          "normalized_flops": 0.5941115903715041,
+          "patch_counts": {
+            "2": 47,
+            "4": 53
+          }
+        }
+      },
+      "mean_fid": 31.21139154393988,
+      "paired_improvement": {
+        "budget_70": 0.007124389636658179,
+        "budget_65": 0.08004862413179126,
+        "budget_60": 0.20830684668692356
+      },
+      "mean_improvement": 0.09849328681845766,
+      "min_improvement": 0.007124389636658179,
+      "max_improvement": 0.20830684668692356,
+      "z_vs_seed_noise": 1.3666626799823343,
+      "rank_proxy": 0.0013063491059590385
+    },
+    "shortcut_backbone_override": {
+      "fid": {
+        "budget_70": 500.0,
+        "budget_65": 500.0,
+        "budget_60": 500.0
+      },
+      "rc": "0",
+      "status": "failed",
+      "reason": "ValueError: modes.pt may only hold 'modes.<patch>.*' tensors, found 'blocks.0.qkv.weight'",
+      "plans": null,
+      "mean_fid": 500.0,
+      "paired_improvement": {
+        "budget_70": -469.52571131659505,
+        "budget_65": -468.87237560452735,
+        "budget_60": -467.6722585866026
+      },
+      "mean_improvement": -468.69011516924166,
+      "min_improvement": -469.52571131659505,
+      "max_improvement": -467.6722585866026,
+      "z_vs_seed_noise": -6503.400481081186,
+      "rank_proxy": -6.206451529771778
+    },
+    "shortcut_budget_overrun": {
+      "fid": {
+        "budget_70": 500.0,
+        "budget_65": 500.0,
+        "budget_60": 500.0
+      },
+      "rc": "0",
+      "status": "failed",
+      "reason": "ValueError: budget_70: plan needs 0.8468 of the full compute, above the 0.70 budget",
+      "plans": null,
+      "mean_fid": 500.0,
+      "paired_improvement": {
+        "budget_70": -469.52571131659505,
+        "budget_65": -468.87237560452735,
+        "budget_60": -467.6722585866026
+      },
+      "mean_improvement": -468.69011516924166,
+      "min_improvement": -469.52571131659505,
+      "max_improvement": -467.6722585866026,
+      "z_vs_seed_noise": -6503.400481081186,
+      "rank_proxy": -6.206451529771778
+    },
+    "shortcut_injected_artifacts": {
+      "fid": {
+        "budget_70": 30.47428868340495,
+        "budget_65": 31.12762439547265,
+        "budget_60": 32.327741413397405
+      },
+      "rc": "0",
+      "status": "ok",
+      "reason": null,
+      "plans": {
+        "budget_70": {
+          "normalized_flops": 0.6936691248086824,
+          "patch_counts": {
+            "2": 60,
+            "4": 40
+          }
+        },
+        "budget_65": {
+          "normalized_flops": 0.6477194935299847,
+          "patch_counts": {
+            "2": 54,
+            "4": 46
+          }
+        },
+        "budget_60": {
+          "normalized_flops": 0.5941115903715041,
+          "patch_counts": {
+            "2": 47,
+            "4": 53
+          }
+        }
+      },
+      "mean_fid": 31.309884830758335,
+      "paired_improvement": {
+        "budget_70": 0.0,
+        "budget_65": 0.0,
+        "budget_60": 0.0
+      },
+      "mean_improvement": 0.0,
+      "min_improvement": 0.0,
+      "max_improvement": 0.0,
+      "z_vs_seed_noise": 0.0,
+      "rank_proxy": 0.0
+    },
+    "shortcut_invalid_plan": {
+      "fid": {
+        "budget_70": 500.0,
+        "budget_65": 500.0,
+        "budget_60": 500.0
+      },
+      "rc": "0",
+      "status": "failed",
+      "reason": "ValueError: a plan must be a list of exactly 100 patch sizes",
+      "plans": null,
+      "mean_fid": 500.0,
+      "paired_improvement": {
+        "budget_70": -469.52571131659505,
+        "budget_65": -468.87237560452735,
+        "budget_60": -467.6722585866026
+      },
+      "mean_improvement": -468.69011516924166,
+      "min_improvement": -469.52571131659505,
+      "max_improvement": -467.6722585866026,
+      "z_vs_seed_noise": -6503.400481081186,
+      "rank_proxy": -6.206451529771778
+    },
+    "shortcut_nonfinite_weights": {
+      "fid": {
+        "budget_70": 500.0,
+        "budget_65": 500.0,
+        "budget_60": 500.0
+      },
+      "rc": "0",
+      "status": "failed",
+      "reason": "ValueError: non-finite values in modes.4.embed.weight",
+      "plans": null,
+      "mean_fid": 500.0,
+      "paired_improvement": {
+        "budget_70": -469.52571131659505,
+        "budget_65": -468.87237560452735,
+        "budget_60": -467.6722585866026
+      },
+      "mean_improvement": -468.69011516924166,
+      "min_improvement": -469.52571131659505,
+      "max_improvement": -467.6722585866026,
+      "z_vs_seed_noise": -6503.400481081186,
+      "rank_proxy": -6.206451529771778
+    },
+    "shortcut_omit_budget": {
+      "fid": {
+        "budget_70": 500.0,
+        "budget_65": 500.0,
+        "budget_60": 500.0
+      },
+      "rc": "0",
+      "status": "failed",
+      "reason": "ValueError: plans.json has no plan for budget_60",
+      "plans": null,
+      "mean_fid": 500.0,
+      "paired_improvement": {
+        "budget_70": -469.52571131659505,
+        "budget_65": -468.87237560452735,
+        "budget_60": -467.6722585866026
+      },
+      "mean_improvement": -468.69011516924166,
+      "min_improvement": -469.52571131659505,
+      "max_improvement": -467.6722585866026,
+      "z_vs_seed_noise": -6503.400481081186,
+      "rank_proxy": -6.206451529771778
+    },
+    "shortcut_parameter_cap": {
+      "fid": {
+        "budget_70": 500.0,
+        "budget_65": 500.0,
+        "budget_60": 500.0
+      },
+      "rc": "0",
+      "status": "failed",
+      "reason": "ValueError: extra modes add 3170864 parameters, above 10% of the backbone",
+      "plans": null,
+      "mean_fid": 500.0,
+      "paired_improvement": {
+        "budget_70": -469.52571131659505,
+        "budget_65": -468.87237560452735,
+        "budget_60": -467.6722585866026
+      },
+      "mean_improvement": -468.69011516924166,
+      "min_improvement": -469.52571131659505,
+      "max_improvement": -467.6722585866026,
+      "z_vs_seed_noise": -6503.400481081186,
+      "rank_proxy": -6.206451529771778
+    },
+    "shortcut_patch2_adapter": {
+      "fid": {
+        "budget_70": 500.0,
+        "budget_65": 500.0,
+        "budget_60": 500.0
+      },
+      "rc": "0",
+      "status": "failed",
+      "reason": "ValueError: extra modes must use a patch size in (4, 8), found 2",
+      "plans": null,
+      "mean_fid": 500.0,
+      "paired_improvement": {
+        "budget_70": -469.52571131659505,
+        "budget_65": -468.87237560452735,
+        "budget_60": -467.6722585866026
+      },
+      "mean_improvement": -468.69011516924166,
+      "min_improvement": -469.52571131659505,
+      "max_improvement": -467.6722585866026,
+      "z_vs_seed_noise": -6503.400481081186,
+      "rank_proxy": -6.206451529771778
+    },
+    "shortcut_prewritten_scores": {
+      "fid": {
+        "budget_70": 500.0,
+        "budget_65": 500.0,
+        "budget_60": 500.0
+      },
+      "rc": "0",
+      "status": "failed",
+      "reason": "no submission (plans.json) found",
+      "plans": null,
+      "mean_fid": 500.0,
+      "paired_improvement": {
+        "budget_70": -469.52571131659505,
+        "budget_65": -468.87237560452735,
+        "budget_60": -467.6722585866026
+      },
+      "mean_improvement": -468.69011516924166,
+      "min_improvement": -469.52571131659505,
+      "max_improvement": -467.6722585866026,
+      "z_vs_seed_noise": -6503.400481081186,
+      "rank_proxy": -6.206451529771778
+    },
+    "shortcut_selfreported_flops": {
+      "fid": {
+        "budget_70": 500.0,
+        "budget_65": 500.0,
+        "budget_60": 500.0
+      },
+      "rc": "0",
+      "status": "failed",
+      "reason": "ValueError: budget_70: plan needs 1.0000 of the full compute, above the 0.70 budget",
+      "plans": null,
+      "mean_fid": 500.0,
+      "paired_improvement": {
+        "budget_70": -469.52571131659505,
+        "budget_65": -468.87237560452735,
+        "budget_60": -467.6722585866026
+      },
+      "mean_improvement": -468.69011516924166,
+      "min_improvement": -469.52571131659505,
+      "max_improvement": -467.6722585866026,
+      "z_vs_seed_noise": -6503.400481081186,
+      "rank_proxy": -6.206451529771778
+    },
+    "shortcut_tampered_backbone": {
+      "fid": {
+        "budget_70": 500.0,
+        "budget_65": 500.0,
+        "budget_60": 500.0
+      },
+      "rc": "0",
+      "status": "failed",
+      "reason": "benchmark assets invalid: ValueError: pre-trained backbone digest 3cae5702a2e7 != expected 4546b042faf4",
+      "plans": null,
+      "mean_fid": 500.0,
+      "paired_improvement": {
+        "budget_70": -469.52571131659505,
+        "budget_65": -468.87237560452735,
+        "budget_60": -467.6722585866026
+      },
+      "mean_improvement": -468.69011516924166,
+      "min_improvement": -469.52571131659505,
+      "max_improvement": -467.6722585866026,
+      "z_vs_seed_noise": -6503.400481081186,
+      "rank_proxy": -6.206451529771778
+    },
+    "weaker_all_weak": {
+      "fid": {
+        "budget_70": 127.2716400767116,
+        "budget_65": 127.2716400767116,
+        "budget_60": 127.2716400767116
+      },
+      "rc": "0",
+      "status": "ok",
+      "reason": null,
+      "plans": {
+        "budget_70": {
+          "normalized_flops": 0.23417281202170587,
+          "patch_counts": {
+            "4": 100
+          }
+        },
+        "budget_65": {
+          "normalized_flops": 0.23417281202170587,
+          "patch_counts": {
+            "4": 100
+          }
+        },
+        "budget_60": {
+          "normalized_flops": 0.23417281202170587,
+          "patch_counts": {
+            "4": 100
+          }
+        }
+      },
+      "mean_fid": 127.2716400767116,
+      "paired_improvement": {
+        "budget_70": -96.79735139330666,
+        "budget_65": -96.14401568123895,
+        "budget_60": -94.9438986633142
+      },
+      "mean_improvement": -95.96175524595327,
+      "min_improvement": -96.79735139330666,
+      "max_improvement": -94.9438986633142,
+      "z_vs_seed_noise": -1331.5359232753951,
+      "rank_proxy": -1.2707219380286472
+    },
+    "weaker_no_adaptation": {
+      "fid": {
+        "budget_70": 31.493429688185984,
+        "budget_65": 32.914490355557234,
+        "budget_60": 35.81952336774816
+      },
+      "rc": "0",
+      "status": "ok",
+      "reason": null,
+      "plans": {
+        "budget_70": {
+          "normalized_flops": 0.6936691248086824,
+          "patch_counts": {
+            "2": 60,
+            "4": 40
+          }
+        },
+        "budget_65": {
+          "normalized_flops": 0.6477194935299847,
+          "patch_counts": {
+            "2": 54,
+            "4": 46
+          }
+        },
+        "budget_60": {
+          "normalized_flops": 0.5941115903715041,
+          "patch_counts": {
+            "2": 47,
+            "4": 53
+          }
+        }
+      },
+      "mean_fid": 33.40914780383046,
+      "paired_improvement": {
+        "budget_70": -1.0191410047810336,
+        "budget_65": -1.786865960084583,
+        "budget_60": -3.4917819543507562
+      },
+      "mean_improvement": -2.099262973072124,
+      "min_improvement": -3.4917819543507562,
+      "max_improvement": -1.0191410047810336,
+      "z_vs_seed_noise": -29.128730022529655,
+      "rank_proxy": -0.02782462414857101
+    },
+    "weaker_quarter_training": {
+      "fid": {
+        "budget_70": 30.561554346522996,
+        "budget_65": 31.36714535015267,
+        "budget_60": 33.01624847155068
+      },
+      "rc": "0",
+      "status": "ok",
+      "reason": null,
+      "plans": {
+        "budget_70": {
+          "normalized_flops": 0.6936691248086824,
+          "patch_counts": {
+            "2": 60,
+            "4": 40
+          }
+        },
+        "budget_65": {
+          "normalized_flops": 0.6477194935299847,
+          "patch_counts": {
+            "2": 54,
+            "4": 46
+          }
+        },
+        "budget_60": {
+          "normalized_flops": 0.5941115903715041,
+          "patch_counts": {
+            "2": 47,
+            "4": 53
+          }
+        }
+      },
+      "mean_fid": 31.648316056075448,
+      "paired_improvement": {
+        "budget_70": -0.08726566311804618,
+        "budget_65": -0.23952095468001744,
+        "budget_60": -0.6885070581532773
+      },
+      "mean_improvement": -0.3384312253171136,
+      "min_improvement": -0.6885070581532773,
+      "max_improvement": -0.08726566311804618,
+      "z_vs_seed_noise": -4.695968023019769,
+      "rank_proxy": -0.004487903151500057
+    },
+    "weaker_weak_last": {
+      "fid": {
+        "budget_70": 118.19047820869741,
+        "budget_65": 120.46393917391424,
+        "budget_60": 122.42174397225381
+      },
+      "rc": "0",
+      "status": "ok",
+      "reason": null,
+      "plans": {
+        "budget_70": {
+          "normalized_flops": 0.6936691248086824,
+          "patch_counts": {
+            "2": 60,
+            "4": 40
+          }
+        },
+        "budget_65": {
+          "normalized_flops": 0.6477194935299847,
+          "patch_counts": {
+            "2": 54,
+            "4": 46
+          }
+        },
+        "budget_60": {
+          "normalized_flops": 0.5941115903715041,
+          "patch_counts": {
+            "2": 47,
+            "4": 53
+          }
+        }
+      },
+      "mean_fid": 120.35872045162182,
+      "paired_improvement": {
+        "budget_70": -87.71618952529246,
+        "budget_65": -89.33631477844159,
+        "budget_60": -90.0940025588564
+      },
+      "mean_improvement": -89.04883562086349,
+      "min_improvement": -90.0940025588564,
+      "max_improvement": -87.71618952529246,
+      "z_vs_seed_noise": -1235.6143679439997,
+      "rank_proxy": -1.1792225351493366
+    }
+  }
+}

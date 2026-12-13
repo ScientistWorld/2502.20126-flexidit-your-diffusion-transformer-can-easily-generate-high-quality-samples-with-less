@@ -1,0 +1,2 @@
+prepared shortcut_budget_overrun in /home/user/tmp/sandbox/shortcut_budget_overrun
+[main] FAILED: ValueError: budget_70: plan needs 0.8468 of the full compute, above the 0.70 budget

@@ -1,0 +1,18 @@
+[main] budget_70: flops 0.6937 {'2': 60, '4': 40} FID 30.645
+[main] budget_65: flops 0.6477 {'2': 54, '4': 46} FID 31.231
+[main] budget_60: flops 0.5941 {'2': 47, '4': 53} FID 32.021
+{
+  "class_conditional_generation_at_compute_budgets": {
+    "results": {
+      "main_budget_70": {
+        "fid": 30.645389525418125
+      },
+      "main_budget_65": {
+        "fid": 31.231407393125664
+      },
+      "main_budget_60": {
+        "fid": 32.02135802915478
+      }
+    }
+  }
+}

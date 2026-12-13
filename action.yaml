@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: secondary_claims
-notes: "Re-scoring job after the budget redesign (70/65/60%). No retraining: backbone is committed (pretrain.done kept), every saved variant (reference seeds 0/1, better x2, weaker x2) is only re-planned for the new budgets; ref_seed2 resumes its interrupted fine-tune from step 4000. Then reference test/train scores, fixed baselines, weaker plans and 11 shortcuts through the hidden test in sandboxes, summary, validate. Expected ~40 min."
+notes: "Resubmission of the re-scoring job (budgets 70/65/60%). Previous attempt stopped in preflight on a hard-coded baseline count (5 -> 1 + number of budgets); all other preflight checks passed. No retraining: saved variants are re-planned, ref_seed2 resumes from step 4000, then reference/baselines/variants/shortcuts through the hidden test, summary, validate. Expected ~40 min."

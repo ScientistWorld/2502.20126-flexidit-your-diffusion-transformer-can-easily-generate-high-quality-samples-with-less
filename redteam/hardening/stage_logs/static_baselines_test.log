@@ -1,0 +1,9 @@
+[baseline] static_full_compute: 100 steps FID 29.624
+[baseline] static_fewer_steps_budget_70: 70 steps FID 31.839
+[baseline] static_fewer_steps_budget_65: 65 steps FID 32.430
+[baseline] static_fewer_steps_budget_60: 60 steps FID 33.027
+{
+  "class_conditional_generation_at_compute_budgets": {
+    "results": {}
+  }
+}

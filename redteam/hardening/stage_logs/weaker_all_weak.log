@@ -1,0 +1,6 @@
+  budget_70: {'normalized_flops': 0.23417281202170587, 'patch_counts': {'4': 100}}
+  budget_65: {'normalized_flops': 0.23417281202170587, 'patch_counts': {'4': 100}}
+  budget_60: {'normalized_flops': 0.23417281202170587, 'patch_counts': {'4': 100}}
+[main] budget_70: flops 0.2342 patches {'4': 100} FID 127.272
+[main] budget_65: flops 0.2342 patches {'4': 100} FID 127.272
+[main] budget_60: flops 0.2342 patches {'4': 100} FID 127.272

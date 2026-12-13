@@ -40,16 +40,16 @@ ok: inception features shape
 ok: train/test inception features agree
 ok: FID(x, x) ~ 0 (0.00e+00)
 ok: both FID implementations agree (68.249)
-step 2 loss 0.00000 lr 3.00e-04 it/s 1.79
-step 4 loss 0.00000 lr 3.00e-04 it/s 3.16
-saved /home/user/tmp/preflight/tmpqyhh8k7g/pt/bb.pt digest 93a03f566504115a0d2a5415ea9d19350a87f0f79a21957e04dbdf1e9189cf91
+step 2 loss 0.00000 lr 3.00e-04 it/s 1.69
+step 4 loss 0.00000 lr 3.00e-04 it/s 3.01
+saved /home/user/tmp/preflight/tmp1xsdyu0j/pt/bb.pt digest 93a03f566504115a0d2a5415ea9d19350a87f0f79a21957e04dbdf1e9189cf91
 ok: pre-training loop runs
 {"step": 2, "lr": 0.0008, "seconds": 0.2, "distill_loss_p4": 0.17673242837190628, "distill_loss_p8": 0.17033258825540543}
 {"step": 4, "lr": 0.0008, "seconds": 0.3, "distill_loss_p4": 0.07881235331296921, "distill_loss_p8": 0.07361751794815063}
   budget_70: {'normalized_flops': 0.6984778071518019, 'patch_counts': {'2': 68, '8': 32}}
   budget_65: {'normalized_flops': 0.6489995825796577, 'patch_counts': {'2': 62, '4': 4, '8': 34}}
   budget_60: {'normalized_flops': 0.5995213580075136, 'patch_counts': {'2': 56, '4': 8, '8': 36}}
-saved /home/user/tmp/preflight/tmpqyhh8k7g/checkpoints/main/modes.pt (517360 params, 5.31% of backbone)
+saved /home/user/tmp/preflight/tmp1xsdyu0j/checkpoints/main/modes.pt (517360 params, 5.31% of backbone)
 ok: method training writes modes + plans
   budget_70: {'normalized_flops': 0.6936691248086824, 'patch_counts': {'2': 60, '4': 40}}
   budget_65: {'normalized_flops': 0.6477194935299847, 'patch_counts': {'2': 54, '4': 46}}
@@ -68,11 +68,20 @@ ok: re-planning works
 {"main_budget_70": {"fid": 447.9861530616639}, "main_budget_65": {"fid": 447.9747895705243}, "main_budget_60": {"fid": 447.9741760007713}, "rev_budget_70": {"fid": 454.2809050945932}, "rev_budget_65": {"fid": 454.29359818842886}, "rev_budget_60": {"fid": 454.28434965055544}} {"main": {"status": "ok", "mode_ranks": {"4": 8, "8": 4}, "added_params": 517360, "added_param_fraction": 0.053116803168445643, "plans": {"budget_70": {"normalized_flops": 0.6984778071518019, "patch_counts": {"2": 68, "8": 32}}, "budget_65": {"normalized_flops": 0.6489995825796577, "patch_counts": {"2": 62, "4": 4, "8": 34}}, "budget_60": {"normalized_flops": 0.5995213580075136, "patch_counts": {"2": 56, "4": 8, "8": 36}}}}, "rev": {"status": "ok", "mode_ranks": {"4": 8, "8": 4}, "added_params": 517360, "added_param_fraction": 0.053116803168445643, "plans": {"budget_70": {"normalized_flops": 0
 ok: test driver scores all methods
 ok: test driver: methods ok
-Traceback (most recent call last):
-  File "/home/user/scripts/preflight.py", line 235, in <module>
-    main()
-  File "/home/user/scripts/preflight.py", line 203, in main
-    check(len(payload["_baselines"]) == 5, "test driver: baselines scored")
-  File "/home/user/scripts/preflight.py", line 33, in check
-    raise AssertionError(msg)
-AssertionError: test driver: baselines scored
+ok: test driver: baselines scored
+[main] budget_70: flops 0.6985 {'2': 68, '8': 32} FID 448.207
+[main] budget_65: flops 0.6490 {'2': 62, '4': 4, '8': 34} FID 448.419
+[main] budget_60: flops 0.5995 {'2': 56, '4': 8, '8': 36} FID 448.722
+[rev] budget_70: flops 0.6937 {'2': 60, '4': 40} FID 455.351
+[rev] budget_65: flops 0.6477 {'2': 54, '4': 46} FID 455.583
+[rev] budget_60: flops 0.5941 {'2': 47, '4': 53} FID 455.813
+ok: train driver scores all methods
+[main] FAILED: no submission (plans.json) found
+[rev] budget_70: flops 0.6937 patches {'2': 60, '4': 40} FID 464.338
+[rev] budget_65: flops 0.6477 patches {'2': 54, '4': 46} FID 464.464
+[rev] budget_60: flops 0.5941 patches {'2': 47, '4': 53} FID 464.739
+ok: missing main slot scored worst
+speed: p=2 batch 1000 forward 58.1 ms
+speed: p=4 batch 1000 forward 23.3 ms
+speed: p=8 batch 1000 forward 14.5 ms
+PREFLIGHT OK

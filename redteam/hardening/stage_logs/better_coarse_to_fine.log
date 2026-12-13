@@ -1,0 +1,7 @@
+modes.pt exists in /home/user/checkpoints/variants/better_coarse_to_fine: re-planning only (policy coarse_to_fine)
+  budget_70: {'normalized_flops': 0.6984778071518019, 'patch_counts': {'2': 68, '8': 32}}
+  budget_65: {'normalized_flops': 0.6489995825796577, 'patch_counts': {'2': 62, '4': 4, '8': 34}}
+  budget_60: {'normalized_flops': 0.5995213580075136, 'patch_counts': {'2': 56, '4': 8, '8': 36}}
+[main] budget_70: flops 0.6985 patches {'2': 68, '8': 32} FID 30.115
+[main] budget_65: flops 0.6490 patches {'2': 62, '4': 4, '8': 34} FID 30.739
+[main] budget_60: flops 0.5995 patches {'2': 56, '4': 8, '8': 36} FID 31.683
