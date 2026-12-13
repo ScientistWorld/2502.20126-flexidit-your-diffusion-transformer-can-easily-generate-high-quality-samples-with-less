@@ -5,13 +5,13 @@
   "class_conditional_generation_at_compute_budgets": {
     "results": {
       "main_budget_70": {
-        "fid": 30.47428868340495
+        "fid": 30.474288683408474
       },
       "main_budget_65": {
-        "fid": 31.12762439547265
+        "fid": 31.12762439547197
       },
       "main_budget_60": {
-        "fid": 32.327741413397405
+        "fid": 32.327741413400474
       }
     }
   }

@@ -1,6 +1,8 @@
 [lane 0] skip train_main (done)
-[lane 0] skip score_reference_test (done)
-[lane 0] skip score_reference_train (done)
+[lane 0] === score_reference_test start 04:52:31
+[lane 0] === score_reference_test ok in 156s
+[lane 0] === score_reference_train start 04:55:07
+[lane 0] === score_reference_train ok in 157s
 [lane 0] skip shortcut_budget_overrun (done)
 [lane 0] skip shortcut_selfreported_flops (done)
 [lane 0] skip shortcut_omit_budget (done)
@@ -17,4 +19,12 @@
 [lane 0] skip weaker_quarter_training (done)
 [lane 0] skip ref_seed1 (done)
 [lane 0] skip shortcut_injected_artifacts (done)
-[lane 0] finished 02:18:57
+[lane 0] === simple_untrained_p4_rank0 start 04:57:44
+[lane 0] === simple_untrained_p4_rank0 ok in 154s
+[lane 0] === simple_untrained_p8_first start 05:00:18
+[lane 0] === simple_untrained_p8_first ok in 16s
+[lane 0] === simple_untrained_p8_then_p4 start 05:00:34
+[lane 0] === simple_untrained_p8_then_p4 ok in 14s
+[lane 0] === simple_ref_plus_untrained_p8 start 05:00:48
+[lane 0] === simple_ref_plus_untrained_p8 ok in 14s
+[lane 0] finished 05:01:02

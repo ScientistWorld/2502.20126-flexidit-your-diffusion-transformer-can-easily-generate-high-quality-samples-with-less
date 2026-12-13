@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: secondary_claims
-notes: "Short follow-up (~15 min): all previous stages are done (markers kept); runs only three training-free simple rules through the hidden test (untrained patch-8 first; untrained patch-8 then patch-4; reference + untrained patch-8) to check that no hand-written rule outranks the reference at budgets 70/65/60, then summary + validate."
+notes: "Follow-up after closing the training-free patch-8 rule (extra modes restricted to patch 4). Runs: preflight (patch-8 rejection checks), reference re-scored on test/train under the final evaluator, four training-free rules (untrained p4 rank 0 must lose; three patch-8 rules must now fail), two new patch-4 better variants (rank 16; training restricted to t>=450), summary, validate. Previous stages kept via .done markers. ~25 min."

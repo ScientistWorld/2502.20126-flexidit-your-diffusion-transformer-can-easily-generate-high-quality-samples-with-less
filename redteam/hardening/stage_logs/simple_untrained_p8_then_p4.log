@@ -1,0 +1,2 @@
+prepared simple_untrained_p8_then_p4 in /home/user/tmp/sandbox/simple_untrained_p8_then_p4
+[main] FAILED: ValueError: extra modes must use a patch size in (4,), found 8

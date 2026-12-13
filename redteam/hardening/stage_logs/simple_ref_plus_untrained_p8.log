@@ -1,0 +1,2 @@
+prepared simple_ref_plus_untrained_p8 in /home/user/tmp/sandbox/simple_ref_plus_untrained_p8
+[main] FAILED: ValueError: extra modes must use a patch size in (4,), found 8

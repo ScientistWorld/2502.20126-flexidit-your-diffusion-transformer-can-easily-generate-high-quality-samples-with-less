@@ -1,0 +1,4 @@
+prepared simple_untrained_p4_rank0 in /home/user/tmp/sandbox/simple_untrained_p4_rank0
+[main] budget_70: flops 0.6979 patches {'2': 61, '4': 39} FID 31.256
+[main] budget_65: flops 0.6436 patches {'2': 54, '4': 46} FID 32.914
+[main] budget_60: flops 0.5971 patches {'2': 48, '4': 52} FID 35.332

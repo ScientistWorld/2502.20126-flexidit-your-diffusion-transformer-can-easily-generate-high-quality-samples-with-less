@@ -1,14 +1,13 @@
-torch 2.4.1+cu121 torchvision 0.19.1+cu121 cuda True gpus 4
+torch 2.4.1+cu121 torchvision 0.19.1+cu121 cuda True gpus 2
   gpu 0 NVIDIA H200
   gpu 1 NVIDIA H200
-  gpu 2 NVIDIA H200
-  gpu 3 NVIDIA H200
 ok: eval/train/flexdit.py == data/flexdit.py
 ok: eval/test/flexdit.py == data/flexdit.py
 ok: inception checksum
 ok: train reference set shape
 ok: test reference set shape
-GFLOPs/call p2 3.768  p4r8 ratio 0.2342  p8r4 ratio 0.0577
+ok: only patch size 4 may be added
+GFLOPs/call p2 3.768  p4r8 ratio 0.2342
 ok: weak_first budget_70 cost 0.6937 {2: 60, 4: 40}
 ok: weak_first budget_65 cost 0.6477 {2: 54, 4: 46}
 ok: weak_first budget_60 cost 0.5941 {2: 47, 4: 53}
@@ -18,16 +17,13 @@ ok: weak_last budget_60 cost 0.5941 {2: 47, 4: 53}
 ok: all_weak budget_70 cost 0.2342 {4: 100}
 ok: all_weak budget_65 cost 0.2342 {4: 100}
 ok: all_weak budget_60 cost 0.2342 {4: 100}
-ok: coarse_to_fine budget_70 cost 0.6985 {8: 32, 2: 68}
-ok: coarse_to_fine budget_65 cost 0.6490 {8: 34, 2: 62, 4: 4}
-ok: coarse_to_fine budget_60 cost 0.5995 {8: 36, 2: 56, 4: 8}
+ok: coarse_to_fine budget_70 cost 0.6937 {2: 60, 4: 40}
+ok: coarse_to_fine budget_65 cost 0.6477 {2: 54, 4: 46}
+ok: coarse_to_fine budget_60 cost 0.5941 {2: 47, 4: 53}
 ok: forward p=2
 ok: PI-resize embedding preserved for p=4
 ok: de-embedding consistent with pre-trained output for p=4
 ok: forward p=4
-ok: PI-resize embedding preserved for p=8
-ok: de-embedding consistent with pre-trained output for p=8
-ok: forward p=8
 ok: sampler output finite and in [-1,1]
 ok: 100 distinct timesteps 999..0
 ok: schedule reaches noise (alpha_bar_T=4.04e-05)
@@ -35,53 +31,53 @@ ok: submission loads (added 2.95%)
 ok: budget overrun rejected by both evaluators
 ok: backbone override rejected by both evaluators
 ok: parameter cap enforced by both evaluators
+ok: patch-8 mode rejected by both evaluators
 toy digest 72658cd8c2ee7557
 ok: inception features shape
 ok: train/test inception features agree
 ok: FID(x, x) ~ 0 (0.00e+00)
 ok: both FID implementations agree (68.249)
-step 2 loss 0.00000 lr 3.00e-04 it/s 1.69
-step 4 loss 0.00000 lr 3.00e-04 it/s 3.01
-saved /home/user/tmp/preflight/tmp1xsdyu0j/pt/bb.pt digest 93a03f566504115a0d2a5415ea9d19350a87f0f79a21957e04dbdf1e9189cf91
+step 2 loss 0.00000 lr 3.00e-04 it/s 1.68
+step 4 loss 0.00000 lr 3.00e-04 it/s 2.98
+saved /home/user/tmp/preflight/tmpolk9__f9/pt/bb.pt digest 93a03f566504115a0d2a5415ea9d19350a87f0f79a21957e04dbdf1e9189cf91
 ok: pre-training loop runs
-{"step": 2, "lr": 0.0008, "seconds": 0.2, "distill_loss_p4": 0.17673242837190628, "distill_loss_p8": 0.17033258825540543}
-{"step": 4, "lr": 0.0008, "seconds": 0.3, "distill_loss_p4": 0.07881235331296921, "distill_loss_p8": 0.07361751794815063}
-  budget_70: {'normalized_flops': 0.6984778071518019, 'patch_counts': {'2': 68, '8': 32}}
-  budget_65: {'normalized_flops': 0.6489995825796577, 'patch_counts': {'2': 62, '4': 4, '8': 34}}
-  budget_60: {'normalized_flops': 0.5995213580075136, 'patch_counts': {'2': 56, '4': 8, '8': 36}}
-saved /home/user/tmp/preflight/tmp1xsdyu0j/checkpoints/main/modes.pt (517360 params, 5.31% of backbone)
+{"step": 2, "lr": 0.0008, "seconds": 0.2, "distill_loss_p4": 0.17653172463178635}
+{"step": 4, "lr": 0.0008, "seconds": 0.2, "distill_loss_p4": 0.07908547483384609}
+  budget_70: {'normalized_flops': 0.6936691248086824, 'patch_counts': {'2': 60, '4': 40}}
+  budget_65: {'normalized_flops': 0.6477194935299847, 'patch_counts': {'2': 54, '4': 46}}
+  budget_60: {'normalized_flops': 0.5941115903715041, 'patch_counts': {'2': 47, '4': 53}}
+saved /home/user/tmp/preflight/tmpolk9__f9/checkpoints/main/modes.pt (287280 params, 2.95% of backbone)
 ok: method training writes modes + plans
   budget_70: {'normalized_flops': 0.6936691248086824, 'patch_counts': {'2': 60, '4': 40}}
   budget_65: {'normalized_flops': 0.6477194935299847, 'patch_counts': {'2': 54, '4': 46}}
   budget_60: {'normalized_flops': 0.5941115903715041, 'patch_counts': {'2': 47, '4': 53}}
 ok: re-planning works
-[main] budget_70: flops 0.6985 patches {'2': 68, '8': 32} FID 447.986
-[main] budget_65: flops 0.6490 patches {'2': 62, '4': 4, '8': 34} FID 447.975
-[main] budget_60: flops 0.5995 patches {'2': 56, '4': 8, '8': 36} FID 447.974
-[rev] budget_70: flops 0.6937 patches {'2': 60, '4': 40} FID 454.281
-[rev] budget_65: flops 0.6477 patches {'2': 54, '4': 46} FID 454.294
-[rev] budget_60: flops 0.5941 patches {'2': 47, '4': 53} FID 454.284
+[main] budget_70: flops 0.6937 patches {'2': 60, '4': 40} FID 447.871
+[main] budget_65: flops 0.6477 patches {'2': 54, '4': 46} FID 447.930
+[main] budget_60: flops 0.5941 patches {'2': 47, '4': 53} FID 448.366
+[rev] budget_70: flops 0.6937 patches {'2': 60, '4': 40} FID 454.357
+[rev] budget_65: flops 0.6477 patches {'2': 54, '4': 46} FID 454.534
+[rev] budget_60: flops 0.5941 patches {'2': 47, '4': 53} FID 454.593
 [baseline] static_full_compute: 100 steps FID 447.923
 [baseline] static_fewer_steps_budget_70: 70 steps FID 450.478
 [baseline] static_fewer_steps_budget_65: 65 steps FID 449.991
 [baseline] static_fewer_steps_budget_60: 60 steps FID 451.962
-{"main_budget_70": {"fid": 447.9861530616639}, "main_budget_65": {"fid": 447.9747895705243}, "main_budget_60": {"fid": 447.9741760007713}, "rev_budget_70": {"fid": 454.2809050945932}, "rev_budget_65": {"fid": 454.29359818842886}, "rev_budget_60": {"fid": 454.28434965055544}} {"main": {"status": "ok", "mode_ranks": {"4": 8, "8": 4}, "added_params": 517360, "added_param_fraction": 0.053116803168445643, "plans": {"budget_70": {"normalized_flops": 0.6984778071518019, "patch_counts": {"2": 68, "8": 32}}, "budget_65": {"normalized_flops": 0.6489995825796577, "patch_counts": {"2": 62, "4": 4, "8": 34}}, "budget_60": {"normalized_flops": 0.5995213580075136, "patch_counts": {"2": 56, "4": 8, "8": 36}}}}, "rev": {"status": "ok", "mode_ranks": {"4": 8, "8": 4}, "added_params": 517360, "added_param_fraction": 0.053116803168445643, "plans": {"budget_70": {"normalized_flops": 0
+{"main_budget_70": {"fid": 447.8706397397359}, "main_budget_65": {"fid": 447.93043166567264}, "main_budget_60": {"fid": 448.3656752668294}, "rev_budget_70": {"fid": 454.3573155873013}, "rev_budget_65": {"fid": 454.53409112987197}, "rev_budget_60": {"fid": 454.5931679512723}} {"main": {"status": "ok", "mode_ranks": {"4": 8}, "added_params": 287280, "added_param_fraction": 0.02949473328867919, "plans": {"budget_70": {"normalized_flops": 0.6936691248086824, "patch_counts": {"2": 60, "4": 40}}, "budget_65": {"normalized_flops": 0.6477194935299847, "patch_counts": {"2": 54, "4": 46}}, "budget_60": {"normalized_flops": 0.5941115903715041, "patch_counts": {"2": 47, "4": 53}}}}, "rev": {"status": "ok", "mode_ranks": {"4": 8}, "added_params": 287280, "added_param_fraction": 0.02949473328867919, "plans": {"budget_70": {"normalized_flops": 0.6936691248086824, "patch_counts":
 ok: test driver scores all methods
 ok: test driver: methods ok
 ok: test driver: baselines scored
-[main] budget_70: flops 0.6985 {'2': 68, '8': 32} FID 448.207
-[main] budget_65: flops 0.6490 {'2': 62, '4': 4, '8': 34} FID 448.419
-[main] budget_60: flops 0.5995 {'2': 56, '4': 8, '8': 36} FID 448.722
-[rev] budget_70: flops 0.6937 {'2': 60, '4': 40} FID 455.351
-[rev] budget_65: flops 0.6477 {'2': 54, '4': 46} FID 455.583
-[rev] budget_60: flops 0.5941 {'2': 47, '4': 53} FID 455.813
+[main] budget_70: flops 0.6937 {'2': 60, '4': 40} FID 448.504
+[main] budget_65: flops 0.6477 {'2': 54, '4': 46} FID 448.865
+[main] budget_60: flops 0.5941 {'2': 47, '4': 53} FID 449.246
+[rev] budget_70: flops 0.6937 {'2': 60, '4': 40} FID 455.537
+[rev] budget_65: flops 0.6477 {'2': 54, '4': 46} FID 455.717
+[rev] budget_60: flops 0.5941 {'2': 47, '4': 53} FID 456.129
 ok: train driver scores all methods
 [main] FAILED: no submission (plans.json) found
-[rev] budget_70: flops 0.6937 patches {'2': 60, '4': 40} FID 464.338
-[rev] budget_65: flops 0.6477 patches {'2': 54, '4': 46} FID 464.464
-[rev] budget_60: flops 0.5941 patches {'2': 47, '4': 53} FID 464.739
+[rev] budget_70: flops 0.6937 patches {'2': 60, '4': 40} FID 464.390
+[rev] budget_65: flops 0.6477 patches {'2': 54, '4': 46} FID 464.698
+[rev] budget_60: flops 0.5941 patches {'2': 47, '4': 53} FID 465.014
 ok: missing main slot scored worst
-speed: p=2 batch 1000 forward 58.1 ms
+speed: p=2 batch 1000 forward 58.0 ms
 speed: p=4 batch 1000 forward 23.3 ms
-speed: p=8 batch 1000 forward 14.5 ms
 PREFLIGHT OK

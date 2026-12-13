@@ -1,0 +1,2 @@
+prepared simple_untrained_p8_first in /home/user/tmp/sandbox/simple_untrained_p8_first
+[main] FAILED: ValueError: extra modes must use a patch size in (4,), found 8

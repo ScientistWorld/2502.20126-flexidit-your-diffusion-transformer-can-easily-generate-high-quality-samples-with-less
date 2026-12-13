@@ -1,12 +1,9 @@
 [lane 1] skip better_longer_training (done)
-[lane 1] skip better_coarse_to_fine (done)
+[lane 1] === better_rank16 start 04:52:31
+[lane 1] === better_rank16 ok in 477s
+[lane 1] === better_focused_timesteps start 05:00:28
+[lane 1] === better_focused_timesteps ok in 471s
 [lane 1] skip static_baselines_test (done)
 [lane 1] skip static_baselines_train (done)
-[lane 1] === simple_untrained_p8_first start 02:18:57
-[lane 1] === simple_untrained_p8_first ok in 169s
-[lane 1] === simple_untrained_p8_then_p4 start 02:21:46
-[lane 1] === simple_untrained_p8_then_p4 ok in 159s
-[lane 1] === simple_ref_plus_untrained_p8 start 02:24:25
-[lane 1] === simple_ref_plus_untrained_p8 ok in 160s
 [lane 1] skip ref_seed2 (done)
-[lane 1] finished 02:27:05
+[lane 1] finished 05:08:19
