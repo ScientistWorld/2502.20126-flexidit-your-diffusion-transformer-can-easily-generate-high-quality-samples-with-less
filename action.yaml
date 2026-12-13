@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 2
 test: false
 milestone: secondary_claims
-notes: ""
+notes: "Hardening job (resumable via redteam/hardening/stage_logs/*.done): preflight checks, DDP pre-training of the frozen CIFAR-10 DiT backbone (80k steps), then two GPU lanes running the FlexiDiT reference (seeds 0/1/2), better variants (4x fine-tuning, coarse-to-fine two-mode), weaker variants (weak-last, all-weak, no adaptation, quarter training), fixed static baselines and 11 shortcut attempts through the hidden test in sandboxes; ends with summarize.py and validate.py. setup.sh adds torchvision 0.19.1, scipy, pytorch-fid 0.3.0."
