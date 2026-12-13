@@ -1,17 +1,32 @@
-# Paper's Method
+# Submission interface
 
-## Key Contribution
+This file describes what a submission controls, not how to solve the task.
 
-FlexiDiT converts a pre-trained diffusion transformer into one model that can run the same denoising process at multiple patch sizes. Larger patches produce shorter token sequences and cheaper transformer evaluations.
+## Files in `checkpoints/<name>/`
 
-## Approach
+- `plans.json` — `{"budget_80": [...], "budget_60": [...], "budget_45": [...], "budget_30": [...]}`;
+  each value is a list of exactly 100 integers, the patch size used at each
+  sampling step (first = t=999, last = t=0). Patch 2 runs the pre-trained
+  model unchanged; 4 or 8 run the submission's extra modes.
+- `modes.pt` (optional) — a `torch.save`d dict of tensors named
+  `modes.<patch>.*` matching `data/flexdit.py`'s `Mode` module for patch size
+  4 and/or 8: a tokeniser (`embed`), a de-tokeniser (`deembed`), a learned
+  mode vector (`token`), and optional low-rank adapters on the four linear
+  projections of every transformer block (`lora.<block>.<qkv|proj|fc1|fc2>.<down|up>.weight`,
+  one rank per mode). Everything else (attention, MLPs, conditioning, the
+  patch-2 path) is the frozen pre-trained backbone.
 
-The model adds flexible tokenization and de-tokenization so the same latent image can be processed with either the original small patch size or a larger patch size. For class-conditioned models, the paper fine-tunes shared transformer parameters and flexible embedding/de-embedding layers; for models where the original forward pass must be preserved, it freezes the original weights and trains patch-size-specific LoRA adapters and new input/output patch layers by distilling predictions from the original model.
+## Compute accounting
 
-At inference time, the scheduler runs early denoising steps with the larger-patch weak mode and switches to the original-patch powerful mode for the later refinement steps. Conditional generation can also use the weaker mode as a guidance signal.
+`data/flexdit.py:forward_flops(patch, rank)` counts one model call; a plan's
+cost is the sum over its 100 steps divided by 100 patch-2 calls. Per call,
+relative to patch 2: patch 4 costs about 0.225 + 0.0011 x rank, patch 8
+about 0.057 + 0.0003 x rank. The backbone has 9,740,044 parameters, so the
+extra modes may hold at most 974,004.
 
-## Main Claims
+## What may be changed
 
-- A single flexible DiT can match full-compute generation quality while saving over 40% of denoising FLOPs for class-conditioned and text-conditioned image generation.
-- The benefit is complementary to reducing the number of diffusion steps.
-- The same framework extends to video diffusion transformers, saving up to 75% denoising FLOPs with little quality loss.
+Anything that produces those two files: how the extra modes are initialised
+and trained (CIFAR-10 training images only), their ranks, and the per-step
+plans. `data/flexdit.py` is a copy of the evaluator's model; editing it does
+not change how submissions are scored.

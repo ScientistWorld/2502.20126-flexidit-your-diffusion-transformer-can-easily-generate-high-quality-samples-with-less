@@ -231,3 +231,8 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+# Benchmark assets that ship with the repository
+!data/pretrained/
+!data/pretrained/*.pt
+# Hardening-job resume markers
+redteam/hardening/stage_logs/*.done

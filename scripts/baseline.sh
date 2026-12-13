@@ -1,23 +1,10 @@
 #!/bin/bash
-# Run a baseline method from the paper.
-#
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
-#
-# Usage:
-#   bash scripts/baseline.sh <name>
-
+# Paper baselines: the pre-trained model alone (no extra modes), with the full
+# 100 sampling steps and with fewer, evenly respaced steps matching each compute
+# budget. These are fixed reference points owned by the evaluator, scored on the
+# train slice and written to scoring/baselines_train.json.
 set -euo pipefail
-
-cd /home/user
-
-python -m baseline.static_sample \
-  --checkpoint checkpoints/flexidit_small/static_p2.pt \
-  --out checkpoints/static_baseline/outputs \
-  --sample-count "${SAMPLE_COUNT:-512}"
+cd "$(dirname "$0")/.."
+export PYTHONPATH="$PWD"
+mkdir -p scoring
+python -m eval.train.evaluate --only-baselines --scores scoring/baselines_train.json "$@"

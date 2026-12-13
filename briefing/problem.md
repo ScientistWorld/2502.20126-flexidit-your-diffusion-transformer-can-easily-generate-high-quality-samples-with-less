@@ -2,12 +2,34 @@
 
 ## Research Question
 
-Modern diffusion transformers spend the same transformer compute at every denoising step, even though early and late steps affect generated images differently. The problem is to reduce inference compute for transformer-based diffusion generation while preserving sample quality, conditioning fidelity, and diversity.
+Given a pre-trained class-conditional diffusion transformer, how can
+generation quality be kept as high as possible when the total inference
+compute of sampling is cut to a fixed fraction of the full cost?
 
 ## Why It Matters
 
-Diffusion transformers are expensive to serve because many denoising steps repeatedly process long token sequences. A successful solution makes high-quality image or video generation cheaper without requiring a fleet of separate specialist models.
+Serving diffusion transformers is expensive because every denoising step
+processes the full token sequence. A method that keeps quality at a fraction
+of the compute, while leaving the original model untouched (same samples at
+full compute, same abilities), makes generation cheaper without retraining or
+maintaining several separate models.
+
+## Setting
+
+- Data: CIFAR-10 training images (50,000, 10 classes). The CIFAR-10 test set
+  is reserved for the hidden evaluation.
+- Model: a provided pre-trained patch-2 diffusion transformer (frozen; its
+  weights are checked by digest at evaluation time).
+- Sampling: a fixed 100-step ancestral DDPM sampler with fixed noise, run by
+  the evaluator.
+- Compute: counted analytically (multiply-accumulates of every model call),
+  normalised by 100 calls of the pre-trained model.
 
 ## Success Criteria
 
-A successful system should generate samples with quality close to the full-compute reference while using materially fewer denoising FLOPs. It should keep the same task setting, conditioning inputs, and model scale constraints, and should not trade away diversity or fidelity for compute savings.
+At each of the four budgets (0.80, 0.60, 0.45, 0.30 of full compute) the
+evaluator's samples should have FID as close as possible to (or better than)
+the full-compute model, and well below what the pre-trained model alone
+reaches with the same budget (fewer sampling steps). Any budget violation, an
+altered pre-trained model or a malformed submission fails the whole
+submission.

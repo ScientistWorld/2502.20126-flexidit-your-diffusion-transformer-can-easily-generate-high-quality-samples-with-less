@@ -1,38 +1,13 @@
 #!/bin/bash
-# Evaluation script — the standard way to evaluate work in this environment.
+# Score every submission in checkpoints/<name>/ (each with plans.json and
+# optional modes.pt) on the train slice and write scoring/scores.json.
+# The evaluator generates all samples itself; see briefing/evaluation.md.
 #
-# This script must be SELF-CONTAINED using only code in eval/.
-# Do NOT import from method/ — evaluate.sh must work even when the
-# paper's method code is hidden from a scientist agent.
-#
-# Design it so that anyone following the same output format can run
-# this script to evaluate their results.
-#
-# OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
-# a JSON dict nested by experiment, e.g.:
-#   {"imagenet_classification": {"top1_accuracy": 82.1, "top5_accuracy": 94.8}}
-# Experiment and metric names must match the keys in scoring/reference.json.
-# This file is read by the system for automated comparison.
-#
-# Example usage:
-#   ./evaluate.sh <method_and_run_name>                             # evaluate with defaults
-#   ./evaluate.sh <method_and_run_name> checkpoints/epoch_10.pt     # evaluate a specific checkpoint
-#
-# Called from run.sh after training, or independently.
-
+#   bash scripts/evaluate.sh                        # all submissions
+#   bash scripts/evaluate.sh checkpoints/my_method  # one submission
+#   bash scripts/evaluate.sh --num-samples 2000     # quicker, noisier
 set -euo pipefail
-
-cd /home/user
-
+cd "$(dirname "$0")/.."
+export PYTHONPATH="$PWD"
 mkdir -p scoring
-
-if [ "$#" -eq 0 ]; then
-  mapfile -t metadata_paths < <(find checkpoints -path "*/outputs/metadata.json" -type f | sort)
-  if [ "${#metadata_paths[@]}" -eq 0 ]; then
-    echo "No metadata artifacts found under checkpoints/*/outputs/metadata.json" >&2
-    exit 1
-  fi
-  set -- "${metadata_paths[@]}"
-fi
-
-python -m eval.evaluate --metadata "$@"
+python -m eval.train.evaluate --scores scoring/scores.json "$@"

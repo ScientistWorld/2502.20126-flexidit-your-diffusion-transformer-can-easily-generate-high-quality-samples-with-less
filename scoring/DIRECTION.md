@@ -2,19 +2,28 @@
 
 ## Research Problem
 
-This benchmark studies how to reduce diffusion-transformer denoising compute while preserving generated-sample quality. Improvements should address compute allocation during iterative denoising rather than switching to a different generative paradigm.
+Keep the sample quality of a pre-trained diffusion transformer as high as
+possible when its sampling compute is cut to a fixed fraction, without
+altering the pre-trained model.
 
-## Core Contribution
+## Core Contribution Area
 
-The relevant contribution area is making a single diffusion transformer operate effectively under multiple per-step compute budgets and using that flexibility during sampling.
+Making one pre-trained diffusion transformer able to run denoising steps at
+several compute levels, and deciding how to spend a fixed compute budget
+across the denoising trajectory.
 
 ## Approach Scope
 
-Scientists may change how flexible compute modes are parameterized, initialized, trained, scheduled, or regularized, as long as the result remains a single DiT-style denoising model evaluated under the provided task and compute accounting.
+In scope: how the cheaper modes are parameterised within the provided
+interface (patch sizes 4 and 8, adapter ranks within the parameter cap), how
+they are initialised and trained on CIFAR-10 training images, and the per-step
+plan for each budget.
 
 ## Out of Bounds
 
-- Replacing the diffusion transformer with a GAN, VAE, autoregressive image model, or non-transformer U-Net.
-- Improving scores only by increasing model size, training data, image resolution, or diffusion steps.
-- Reporting wall-clock speed as the compute metric.
-- Evaluating by regenerating outputs inside `eval/` instead of scoring saved method artifacts.
+- Changing, replacing or re-training the pre-trained backbone or its patch-2
+  path (rejected by the evaluator).
+- Changing the sampler, the number of sampling steps, the noise or the
+  compute accounting (owned by the evaluator).
+- Training on the CIFAR-10 test images, or using other pre-trained networks.
+- Exceeding a budget or the parameter cap (fails the submission).

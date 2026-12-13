@@ -1,201 +1,283 @@
+"""Development (train-slice) evaluator.
+
+Same protocol as the hidden test, on public data you may use while
+developing:
+
+* reference images: 10,000 CIFAR-10 *training* images (the first 1,000 of
+  each class in data_batch_1..5 order),
+* a public noise seed (the hidden test uses a different, private one and the
+  CIFAR-10 test set as reference).
+
+For each method directory ``checkpoints/<name>/`` holding a ``plans.json``
+the evaluator loads the frozen backbone (digest-checked), adds the method's
+extra modes from ``modes.pt``, checks the parameter cap and every plan's
+compute budget, generates the samples itself and computes FID. Any violation
+scores the method as failed (worst FID in every entry).
+
+Usage:
+    python -m eval.train.evaluate                       # all methods -> scoring/scores_train.json
+    python -m eval.train.evaluate checkpoints/foo       # one method
+    python -m eval.train.evaluate --num-samples 2000    # quicker, noisier (not comparable to 10k)
+"""
+from __future__ import annotations
+
 import argparse
+import hashlib
 import json
+import math
+import pickle
+import sys
+import traceback
 from pathlib import Path
 
+import numpy as np
 import torch
-import torch.nn.functional as F
+
+import eval.train.flexdit as fx
+
+ROOT = Path(__file__).resolve().parents[2]
+EXPERIMENT = "class_conditional_generation_at_compute_budgets"
+METRIC = "fid"
+SLOT = "main"
+DEFAULT_SAMPLES = 10000
+BATCH = 1000
+PUBLIC_SEED = 1234
+WORST_FID = 500.0
+
+BACKBONE_FILE = ROOT / "data" / "pretrained" / "dit_cifar10_ema.pt"
+BACKBONE_DIGEST_FILE = Path(__file__).resolve().parent / "backbone.sha256"
+INCEPTION_FILE = ROOT / "data" / "downloads" / "pt_inception-2015-12-05-6726825d.pth"
+INCEPTION_SHA = "6726825d0af5f729cebd5821db510b11b1cfad8faad88a03f1befd49fb9129b2"
+TRAIN_BATCH_DIR = ROOT / "data" / "downloads" / "cifar-10-batches-py"
+TRAIN_BATCH_SHA = {
+    "data_batch_1": "54636561a3ce25bd3e19253c6b0d8538147b0ae398331ac4a2d86c6d987368cd",
+    "data_batch_2": "766b2cef9fbc745cf056b3152224f7cf77163b330ea9a15f9392beb8b89bc5a8",
+    "data_batch_3": "0f00d98ebfb30b3ec0ad19f9756dc2630b89003e10525f5e148445e82aa6a1f9",
+    "data_batch_4": "3f7bb240661948b8f4d53e36ec720d8306f5668bd0071dcb4e6c947f78e9682b",
+    "data_batch_5": "d91802434d8376bbaeeadf58a737e3a1b12ac839077e931237e0dcd43adcb154",
+}
+PER_CLASS = 1000
 
 
-SLICE_NAME = "train"
-SPLIT_SEED = 250220126
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        while True:
+            block = handle.read(1 << 20)
+            if not block:
+                break
+            digest.update(block)
+    return digest.hexdigest()
 
 
-def _features(images: torch.Tensor) -> torch.Tensor:
-    x = ((images.float() + 1.0) / 2.0).clamp(0, 1)
-    pooled = [F.avg_pool2d(x, k).flatten(1) for k in (2, 4, 8)]
-    gx = x[:, :, :, 1:] - x[:, :, :, :-1]
-    gy = x[:, :, 1:, :] - x[:, :, :-1, :]
-    stats = torch.cat(
-        [
-            x.mean(dim=(2, 3)),
-            x.std(dim=(2, 3)),
-            gx.abs().mean(dim=(2, 3)),
-            gy.abs().mean(dim=(2, 3)),
-        ],
-        dim=1,
-    )
-    return torch.cat(pooled + [stats], dim=1)
+def reference_images() -> torch.Tensor:
+    """First PER_CLASS training images of every class, in file order."""
+    taken = {c: 0 for c in range(fx.NUM_CLASSES)}
+    chosen = []
+    for name, sha in TRAIN_BATCH_SHA.items():
+        raw = (TRAIN_BATCH_DIR / name).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != sha:
+            raise ValueError(f"{name} has an unexpected checksum")
+        batch = pickle.loads(raw, encoding="bytes")
+        data = np.asarray(batch[b"data"], dtype=np.uint8).reshape(-1, 3, 32, 32)
+        for img, label in zip(data, batch[b"labels"]):
+            if taken[label] < PER_CLASS:
+                taken[label] += 1
+                chosen.append(img)
+    return torch.from_numpy(np.stack(chosen))
 
 
-def _split_indices(count: int) -> torch.Tensor:
-    if count < 2:
-        raise ValueError(f"Need at least two samples for a train/test split, got {count}")
-    generator = torch.Generator().manual_seed(SPLIT_SEED)
-    order = torch.randperm(count, generator=generator)
-    return order[: count // 2]
+def backbone_weights() -> dict:
+    sd = torch.load(BACKBONE_FILE, map_location="cpu", weights_only=True)
+    want = set(fx.backbone_state(fx.FlexDiT()))
+    if not isinstance(sd, dict) or set(sd) != want:
+        raise ValueError("backbone file does not match the expected architecture")
+    if fx.state_digest(sd) != BACKBONE_DIGEST_FILE.read_text().strip():
+        raise ValueError("backbone weights differ from the provided pre-trained model")
+    return sd
 
 
-def _select_slice(images: torch.Tensor) -> torch.Tensor:
-    return images.index_select(0, _split_indices(images.shape[0]))
+def inception_net(device):
+    if file_sha256(INCEPTION_FILE) != INCEPTION_SHA:
+        raise ValueError("Inception weights have an unexpected checksum")
+    from pytorch_fid import inception as fid_inception
+
+    state = torch.load(INCEPTION_FILE, map_location="cpu", weights_only=True)
+    saved = fid_inception.load_state_dict_from_url
+    fid_inception.load_state_dict_from_url = lambda *a, **k: state
+    try:
+        net = fid_inception.InceptionV3([fid_inception.InceptionV3.BLOCK_INDEX_BY_DIM[2048]])
+    finally:
+        fid_inception.load_state_dict_from_url = saved
+    return net.eval().to(device)
 
 
-def polynomial_mmd(real: torch.Tensor, fake: torch.Tensor) -> float:
-    real_f = _features(real)
-    fake_f = _features(fake)
-    dim = real_f.shape[1]
-    k_xx = ((real_f @ real_f.T) / dim + 1.0) ** 3
-    k_yy = ((fake_f @ fake_f.T) / dim + 1.0) ** 3
-    k_xy = ((real_f @ fake_f.T) / dim + 1.0) ** 3
-    return float((k_xx.mean() + k_yy.mean() - 2.0 * k_xy.mean()).clamp_min(0.0))
+@torch.no_grad()
+def pool_features(net, imgs: torch.Tensor, device) -> np.ndarray:
+    out = []
+    for start in range(0, len(imgs), 500):
+        chunk = imgs[start:start + 500].to(device).float().div(255.0)
+        out.append(net(chunk)[0].flatten(1).double().cpu())
+    return torch.cat(out).numpy()
 
 
-def spectral_distance(real: torch.Tensor, fake: torch.Tensor) -> float:
-    r = torch.fft.rfft2(real.float(), norm="ortho").abs().mean(0)
-    f = torch.fft.rfft2(fake.float(), norm="ortho").abs().mean(0)
-    return float(F.l1_loss(f, r))
+def frechet(ref_feats: np.ndarray, feats: np.ndarray) -> float:
+    m1, m2 = ref_feats.mean(0), feats.mean(0)
+    s1, s2 = np.cov(ref_feats, rowvar=False), np.cov(feats, rowvar=False)
+    w, v = np.linalg.eigh(s1)
+    r = (v * np.sqrt(np.maximum(w, 0.0))) @ v.T
+    inner = r @ s2 @ r
+    tr_sqrt = np.sqrt(np.maximum(np.linalg.eigvalsh(0.5 * (inner + inner.T)), 0.0)).sum()
+    val = float(((m1 - m2) ** 2).sum() + np.trace(s1) + np.trace(s2) - 2.0 * tr_sqrt)
+    return WORST_FID if not math.isfinite(val) else float(np.clip(val, 0.0, WORST_FID))
 
 
-def diversity(images: torch.Tensor) -> float:
-    flat = images.flatten(1)
-    sample_count = min(256, flat.shape[0])
-    subset = flat[:sample_count]
-    return float(torch.cdist(subset, subset).mean())
+def build_model(method_dir: Path, backbone: dict):
+    extra = {}
+    if (method_dir / "modes.pt").exists():
+        extra = torch.load(method_dir / "modes.pt", map_location="cpu", weights_only=True)
+        if not isinstance(extra, dict):
+            raise ValueError("modes.pt must be a dict of tensors")
+    ranks = {}
+    for key, val in extra.items():
+        bits = str(key).split(".")
+        if not torch.is_tensor(val) or len(bits) < 3 or bits[0] != "modes" or not bits[1].isdigit():
+            raise ValueError(f"unexpected entry '{key}' in modes.pt (only modes.<patch>.* tensors allowed)")
+        if int(bits[1]) not in fx.NEW_PATCHES:
+            raise ValueError(f"patch size {bits[1]} is not allowed")
+        if not bool(torch.isfinite(val.float()).all()):
+            raise ValueError(f"{key} has non-finite values")
+        ranks[int(bits[1])] = 0
+    for p in ranks:
+        lora = extra.get(f"modes.{p}.lora.0.qkv.down.weight")
+        ranks[p] = 0 if lora is None else int(lora.shape[0])
+    model = fx.FlexDiT(ranks)
+    model.load_state_dict({**backbone, **extra}, strict=True)
+    n_backbone = sum(t.numel() for t in backbone.values())
+    n_added = sum(t.numel() for name, t in model.named_parameters() if name.startswith("modes."))
+    if n_added > fx.MAX_ADDED_PARAM_FRACTION * n_backbone:
+        raise ValueError(f"{n_added} added parameters exceed the cap")
+    return model, ranks, n_added / n_backbone
 
 
-def _load_payload(path: str) -> tuple[torch.Tensor, torch.Tensor]:
-    payload = torch.load(path, map_location="cpu", weights_only=True)
-    if "images" not in payload:
-        raise KeyError(f"{path} does not contain an 'images' tensor")
-    if "labels" not in payload:
-        raise KeyError(f"{path} does not contain a 'labels' tensor")
-    return payload["images"], payload["labels"].long()
+def read_plans(method_dir: Path, ranks: dict) -> dict:
+    data = json.loads((method_dir / "plans.json").read_text())
+    if not isinstance(data, dict):
+        raise ValueError("plans.json must map budget names to plans")
+    plans = {}
+    for name, limit in fx.BUDGETS.items():
+        if name not in data:
+            raise ValueError(f"missing plan for {name}")
+        patches = fx.validate_plan(data[name], ranks)
+        cost = fx.plan_normalized_flops(patches, ranks)
+        if cost > limit + 1e-9:
+            raise ValueError(f"{name} plan costs {cost:.4f} > budget {limit}")
+        plans[name] = (patches, cost)
+    return plans
 
 
-def conditional_mmd(real: torch.Tensor, fake: torch.Tensor, labels: torch.Tensor) -> float:
-    values = []
-    for label in torch.unique(labels).tolist():
-        mask = labels == label
-        if int(mask.sum()) < 2:
-            continue
-        values.append(polynomial_mmd(real[mask], fake[mask]))
-    if not values:
-        raise ValueError("Need at least one label with two or more samples for conditional_mmd")
-    return float(sum(values) / len(values))
+@torch.no_grad()
+def sample_images(model, patches, device, n, seed) -> torch.Tensor:
+    schedule = list(zip(fx.sampling_timesteps(len(patches)), patches))
+    labels = torch.arange(n) % fx.NUM_CLASSES
+    chunks = []
+    for i, start in enumerate(range(0, n, BATCH)):
+        gen = torch.Generator().manual_seed(seed * 7919 + i)
+        x = fx.sample_batch(model, labels[start:start + BATCH], schedule, gen, device)
+        if not bool(torch.isfinite(x).all()):
+            raise ValueError("non-finite samples")
+        chunks.append(((x + 1) * 127.5).round().clamp(0, 255).to(torch.uint8).cpu())
+    return torch.cat(chunks)
 
 
-def evaluate_outputs(metadata_path: str, required_methods: set[str] | None = None) -> dict:
-    metadata_path = Path(metadata_path)
-    meta = json.loads(metadata_path.read_text(encoding="utf-8"))
-    real_full, labels_full = _load_payload(meta["real_path"])
-    real = _select_slice(real_full)
-    labels = _select_slice(labels_full)
+def evaluate(scores_file: Path, method_dirs: list[Path], device, n: int, seed: int, baselines: bool,
+             only_baselines: bool = False) -> dict:
+    if scores_file.exists():
+        scores_file.unlink()
+    scores_file.parent.mkdir(parents=True, exist_ok=True)
+    if only_baselines:
+        method_dirs, baselines = [], True
+    elif not method_dirs:
+        method_dirs = sorted(p.parent for p in (ROOT / "checkpoints").glob("*/plans.json"))
+        if SLOT not in {d.name for d in method_dirs}:
+            method_dirs.insert(0, ROOT / "checkpoints" / SLOT)
+    results, info, extra_points = {}, {}, {}
 
-    results = {}
-    for name, run in meta["runs"].items():
-        if required_methods is not None and name not in required_methods:
-            continue
-        fake_full, fake_labels_full = _load_payload(run["path"])
-        if fake_full.shape[0] != real_full.shape[0]:
-            raise ValueError(
-                f"{name} has {fake_full.shape[0]} samples, but real set has "
-                f"{real_full.shape[0]}; split scoring requires matched sample counts"
-            )
-        if fake_labels_full.shape[0] != labels_full.shape[0]:
-            raise ValueError(
-                f"{name} has {fake_labels_full.shape[0]} labels, but real set has "
-                f"{labels_full.shape[0]}; split scoring requires matched labels"
-            )
-        fake = _select_slice(fake_full)
-        fake_labels = _select_slice(fake_labels_full)
-        if not torch.equal(fake_labels, labels):
-            raise ValueError(
-                f"{name} labels do not match the class-conditioning labels in {meta['real_path']}"
-            )
-        results[name] = {
-            "mmd_quality": polynomial_mmd(real, fake),
-            "conditional_mmd": conditional_mmd(real, fake, labels),
-            "spectral_distance": spectral_distance(real, fake),
-            "sample_diversity": diversity(fake),
-            "normalized_flops": float(run["normalized_flops"]),
-        }
-    return results
+    def mark_failed(name, why):
+        for b in fx.BUDGETS:
+            results[f"{name}_{b}"] = {METRIC: WORST_FID}
+        info[name] = {"status": "failed", "reason": why}
+        print(f"[{name}] FAILED: {why}", flush=True)
 
+    try:
+        backbone = backbone_weights()
+        net = inception_net(device)
+        ref = pool_features(net, reference_images(), device)
+    except Exception as exc:
+        for d in method_dirs:
+            mark_failed(d.name, f"evaluation assets invalid: {exc}")
+        backbone = None
 
-def evaluate_diagnostics(metadata_path: str, required_methods: set[str] | None = None) -> dict:
-    diagnostics_path = Path(metadata_path).with_name("diagnostics.json")
-    if not diagnostics_path.exists():
-        return {}
-    diag = json.loads(diagnostics_path.read_text(encoding="utf-8"))
-    if not isinstance(diag.get("slices"), dict) or SLICE_NAME not in diag["slices"]:
-        return {}
-    diag = diag["slices"][SLICE_NAME]
-    keys = [
-        "patch2_equivalence_max_abs",
-        "weak_powerful_mse_high_noise",
-        "weak_powerful_mse_low_noise",
-        "low_to_high_mse_ratio",
-    ]
-    if required_methods is not None and "flexidit_alignment" not in required_methods:
-        return {}
-    return {"flexidit_alignment": {key: float(diag[key]) for key in keys if key in diag}}
+    if backbone is not None:
+        for d in method_dirs:
+            if not (d / "plans.json").is_file():
+                mark_failed(d.name, "no plans.json")
+                continue
+            try:
+                model, ranks, frac = build_model(d, backbone)
+                plans = read_plans(d, ranks)
+                model.to(device).eval()
+                entry = {}
+                for b, (patches, cost) in plans.items():
+                    feats = pool_features(net, sample_images(model, patches, device, n, seed), device)
+                    entry[b] = (frechet(ref, feats), cost, {str(p): patches.count(p) for p in sorted(set(patches))})
+                for b, (value, cost, counts) in entry.items():
+                    results[f"{d.name}_{b}"] = {METRIC: value}
+                    print(f"[{d.name}] {b}: flops {cost:.4f} {counts} FID {value:.3f}", flush=True)
+                info[d.name] = {"status": "ok", "mode_ranks": {str(k): v for k, v in ranks.items()},
+                                "added_param_fraction": frac,
+                                "plans": {b: {"normalized_flops": e[1], "patch_counts": e[2]} for b, e in entry.items()}}
+            except Exception as exc:
+                traceback.print_exc()
+                mark_failed(d.name, f"{type(exc).__name__}: {exc}")
+        if baselines:
+            static = fx.FlexDiT()
+            static.load_state_dict(backbone, strict=True)
+            static.to(device).eval()
+            points = {"static_full_compute": fx.SAMPLING_STEPS}
+            points.update({f"static_fewer_steps_{b}": int(math.floor(v * fx.SAMPLING_STEPS + 1e-9))
+                           for b, v in fx.BUDGETS.items()})
+            for name, steps in points.items():
+                feats = pool_features(net, sample_images(static, [fx.BASE_PATCH] * steps, device, n, seed), device)
+                extra_points[name] = {METRIC: frechet(ref, feats), "normalized_flops": steps / fx.SAMPLING_STEPS}
+                print(f"[baseline] {name}: {steps} steps FID {extra_points[name][METRIC]:.3f}", flush=True)
 
-
-def _expected_methods(path: str | None, experiment: str) -> dict[str, set[str]]:
-    if path is None:
-        return {}
-    scores = json.loads(Path(path).read_text(encoding="utf-8"))
-    experiments = scores.get("experiments", scores)
-    expected = {}
-    for exp_name, exp_data in experiments.items():
-        if not isinstance(exp_data, dict):
-            continue
-        methods = exp_data.get("results", exp_data)
-        if isinstance(methods, dict):
-            expected[exp_name] = set(methods)
-    return expected
+    out = {"experiments": {EXPERIMENT: {"results": results}}, "_diagnostics": info,
+           "_settings": {"num_samples": n, "noise_seed": seed}}
+    if extra_points:
+        out["_baselines"] = extra_points
+    scores_file.write_text(json.dumps(out, indent=2) + "\n")
+    return out
 
 
-def _check_required(exp_name: str, expected: dict[str, set[str]], actual: dict) -> None:
-    required = expected.get(exp_name)
-    if not required:
-        return
-    missing = sorted(required.difference(actual))
-    if missing:
-        raise ValueError(f"{exp_name} missing required train-scored methods: {missing}")
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--metadata", nargs="+", required=True)
-    parser.add_argument("--experiment", default="synthetic_class_conditioned_generation")
-    parser.add_argument("--scores", default="scoring/scores_train.json")
-    parser.add_argument("--require-methods-from", default=None)
-    args = parser.parse_args()
-
-    expected = _expected_methods(args.require_methods_from, args.experiment)
-    sample_required = expected.get(args.experiment)
-    diagnostic_required = expected.get("weak_powerful_prediction_alignment")
-
-    results = {}
-    diagnostics = {}
-    for metadata in args.metadata:
-        results.update(evaluate_outputs(metadata, sample_required))
-        diagnostics.update(evaluate_diagnostics(metadata, diagnostic_required))
-
-    _check_required(args.experiment, expected, results)
-    experiments = {args.experiment: {"results": results}}
-    if diagnostics:
-        _check_required("weak_powerful_prediction_alignment", expected, diagnostics)
-        experiments["weak_powerful_prediction_alignment"] = {"results": diagnostics}
-    elif expected.get("weak_powerful_prediction_alignment"):
-        raise ValueError("weak_powerful_prediction_alignment was scored on train but no diagnostics were found")
-
-    payload = {"experiments": experiments}
-    scores_path = Path(args.scores)
-    scores_path.parent.mkdir(parents=True, exist_ok=True)
-    scores_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(payload, indent=2))
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Train-slice FID evaluator")
+    ap.add_argument("methods", nargs="*", help="method directories (default: all checkpoints/<name>/ with plans.json)")
+    ap.add_argument("--scores", default=str(ROOT / "scoring" / "scores_train.json"))
+    ap.add_argument("--num-samples", type=int, default=DEFAULT_SAMPLES)
+    ap.add_argument("--seed", type=int, default=PUBLIC_SEED)
+    ap.add_argument("--device", default=None)
+    ap.add_argument("--with-baselines", action="store_true", help="also score the fixed static reference points")
+    ap.add_argument("--only-baselines", action="store_true", help="score only the fixed static reference points")
+    a = ap.parse_args()
+    device = torch.device(a.device or ("cuda" if torch.cuda.is_available() else "cpu"))
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.allow_tf32 = True
+    dirs = [Path(m).resolve() for m in a.methods]
+    out = evaluate(Path(a.scores), dirs, device, a.num_samples, a.seed, a.with_baselines, a.only_baselines)
+    print(json.dumps(out["experiments"], indent=2))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

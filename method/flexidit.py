@@ -1,235 +1,338 @@
+"""FlexiDiT reference method (paper Sec. 3.2, "Different LoRAs for each sequence").
+
+Turns the frozen pre-trained patch-2 DiT into a flexible model that can also
+denoise with larger patch sizes (fewer tokens, less compute):
+
+* for every new patch size a new tokeniser / de-tokeniser initialised from the
+  pre-trained ones through the pseudo-inverse of the bilinear resize
+  (FlexiViT-style PI-resize), a learned patch-size token, and per-patch-size
+  LoRAs on the attention and MLP projections of every block;
+* the pre-trained weights stay frozen, so the patch-2 ("powerful") forward
+  pass is preserved exactly;
+* the new parameters are trained by distillation, minimising
+  ||eps(x_t; p_powerful) - eps(x_t; p_weak)||^2 with the powerful prediction
+  as a fixed target (Table 5 settings: AdamW, lr 8e-4, wd 1e-2, gradient
+  clipping 0.02, batch 512, EMA 0.9999).
+
+Inference scheduler: the weak model runs the first T_weak (noisiest)
+sampling steps, the powerful model the rest; T_weak is the smallest number of
+weak steps that fits each compute budget.
+
+    python -m method.flexidit train --out checkpoints/main --seed 0
+    python -m method.flexidit plan --modes-dir checkpoints/main --out DIR --policy weak_last
+"""
+from __future__ import annotations
+
+import argparse
+import json
 import math
-from dataclasses import dataclass
+import os
+import shutil
+import time
+from pathlib import Path
 
 import torch
-from torch import nn
 import torch.nn.functional as F
 
+import data.cifar10 as cifar
+import data.flexdit as fd
 
-@dataclass
-class DiffusionConfig:
-    image_size: int = 32
-    channels: int = 1
-    num_classes: int = 4
-    hidden: int = 128
-    depth: int = 4
-    heads: int = 4
-    timesteps: int = 64
-    patch_powerful: int = 2
-    patch_weak: int = 4
-    lora_rank: int = 8
+ROOT = Path(__file__).resolve().parents[1]
+BACKBONE_PATH = ROOT / "data" / "pretrained" / "dit_cifar10_ema.pt"
 
 
-def timestep_embedding(t: torch.Tensor, dim: int) -> torch.Tensor:
-    half = dim // 2
-    freqs = torch.exp(-math.log(10000.0) * torch.arange(half, device=t.device) / max(half - 1, 1))
-    args = t.float()[:, None] * freqs[None]
-    emb = torch.cat([torch.sin(args), torch.cos(args)], dim=-1)
-    if dim % 2:
-        emb = F.pad(emb, (0, 1))
-    return emb
+# ---------------------------------------------------------------------------
+# Model construction
+# ---------------------------------------------------------------------------
 
 
-class LoRALinear(nn.Module):
-    """Linear layer with an optional unmerged LoRA branch for weak-patch inference."""
-
-    def __init__(self, in_features: int, out_features: int, rank: int, bias: bool = True):
-        super().__init__()
-        self.linear = nn.Linear(in_features, out_features, bias=bias)
-        self.rank = rank
-        if rank > 0:
-            self.lora_down = nn.Linear(in_features, rank, bias=False)
-            self.lora_up = nn.Linear(rank, out_features, bias=False)
-            nn.init.kaiming_uniform_(self.lora_down.weight, a=math.sqrt(5))
-            nn.init.zeros_(self.lora_up.weight)
-
-    def forward(self, x: torch.Tensor, use_lora: bool = False) -> torch.Tensor:
-        y = self.linear(x)
-        if use_lora and self.rank > 0:
-            y = y + self.lora_up(self.lora_down(x))
-        return y
-
-
-class AdaBlock(nn.Module):
-    def __init__(self, hidden: int, heads: int, lora_rank: int):
-        super().__init__()
-        self.hidden = hidden
-        self.heads = heads
-        self.head_dim = hidden // heads
-        self.norm1 = nn.LayerNorm(hidden, elementwise_affine=False)
-        self.qkv = LoRALinear(hidden, 3 * hidden, lora_rank)
-        self.proj = LoRALinear(hidden, hidden, lora_rank)
-        self.norm2 = nn.LayerNorm(hidden, elementwise_affine=False)
-        self.mlp_fc1 = LoRALinear(hidden, 4 * hidden, lora_rank)
-        self.mlp_fc2 = LoRALinear(4 * hidden, hidden, lora_rank)
-        self.ada = nn.Sequential(nn.SiLU(), nn.Linear(hidden, 6 * hidden))
-
-    def _attention(self, h: torch.Tensor, use_lora: bool) -> torch.Tensor:
-        b, n, _ = h.shape
-        q, k, v = self.qkv(h, use_lora).chunk(3, dim=-1)
-        q = q.view(b, n, self.heads, self.head_dim).transpose(1, 2)
-        k = k.view(b, n, self.heads, self.head_dim).transpose(1, 2)
-        v = v.view(b, n, self.heads, self.head_dim).transpose(1, 2)
-        h = F.scaled_dot_product_attention(q, k, v)
-        h = h.transpose(1, 2).reshape(b, n, self.hidden)
-        return self.proj(h, use_lora)
-
-    def _mlp(self, h: torch.Tensor, use_lora: bool) -> torch.Tensor:
-        return self.mlp_fc2(F.gelu(self.mlp_fc1(h, use_lora)), use_lora)
-
-    def forward(self, x: torch.Tensor, cond: torch.Tensor, use_lora: bool = False) -> torch.Tensor:
-        s1, b1, g1, s2, b2, g2 = self.ada(cond).chunk(6, dim=-1)
-        h = self.norm1(x) * (1 + s1[:, None]) + b1[:, None]
-        h = self._attention(h, use_lora)
-        x = x + (1 + g1[:, None]) * h
-        h = self.norm2(x) * (1 + s2[:, None]) + b2[:, None]
-        x = x + (1 + g2[:, None]) * self._mlp(h, use_lora)
-        return x
-
-
-def _resize_matrix(src: int, dst: int, device: torch.device) -> torch.Tensor:
-    eye = torch.eye(src * src, device=device).view(src * src, 1, src, src)
+def bilinear_matrix(src: int, dst: int) -> torch.Tensor:
+    """(dst*dst, src*src) matrix of bilinear resizing a src x src patch to dst x dst."""
+    eye = torch.eye(src * src, dtype=torch.float64).reshape(src * src, 1, src, src)
     out = F.interpolate(eye, size=(dst, dst), mode="bilinear", align_corners=False)
-    return out.view(src * src, dst * dst).T
+    return out.reshape(src * src, dst * dst).T.contiguous()
 
 
-def _project_spatial_weight(weight: torch.Tensor, src_patch: int, dst_patch: int, channels: int) -> torch.Tensor:
-    if src_patch == dst_patch:
-        return weight
-    device = weight.device
-    q = torch.linalg.pinv(_resize_matrix(src_patch, dst_patch, device))
-    # weight: [out, channels * src^2]. Project independently per channel.
-    out_dim = weight.shape[0]
-    w = weight.view(out_dim, channels, src_patch * src_patch)
-    projected = torch.einsum("ocp,pq->ocq", w, q)
-    return projected.reshape(out_dim, channels * dst_patch * dst_patch)
+def area_matrix(src: int, dst: int) -> torch.Tensor:
+    """(dst*dst, src*src) matrix of area down-sampling a src x src patch to dst x dst."""
+    eye = torch.eye(src * src, dtype=torch.float64).reshape(src * src, 1, src, src)
+    out = F.adaptive_avg_pool2d(eye, dst)
+    return out.reshape(src * src, dst * dst).T.contiguous()
 
 
-class FlexiDiT(nn.Module):
-    def __init__(self, cfg: DiffusionConfig, flex: bool = True):
-        super().__init__()
-        self.cfg = cfg
-        self.flex = flex
-        self.base_patch = cfg.patch_weak if flex else cfg.patch_powerful
-        self.in_dim = cfg.channels * self.base_patch * self.base_patch
-        self.out_dim = cfg.channels * self.base_patch * self.base_patch
-        self.patch_embed = nn.Linear(self.in_dim, cfg.hidden)
-        self.patch_out = nn.Linear(cfg.hidden, self.out_dim)
-        if flex:
-            powerful_dim = cfg.channels * cfg.patch_powerful * cfg.patch_powerful
-            self.powerful_patch_embed = nn.Linear(powerful_dim, cfg.hidden)
-            self.powerful_patch_out = nn.Linear(cfg.hidden, powerful_dim)
-        max_tokens = (cfg.image_size // cfg.patch_powerful) ** 2
-        self.pos_embed = nn.Parameter(torch.randn(max_tokens, cfg.hidden) * 0.02)
-        self.patch_embed_id = nn.Embedding(8, cfg.hidden)
-        if flex:
-            # The preservation variant keeps the original patch-size path unchanged
-            # and learns a separate patch-size token only for the new weak mode.
-            self.weak_patch_embed = nn.Parameter(torch.zeros(cfg.hidden))
-        self.time_mlp = nn.Sequential(nn.Linear(cfg.hidden, cfg.hidden), nn.SiLU(), nn.Linear(cfg.hidden, cfg.hidden))
-        self.class_embed = nn.Embedding(cfg.num_classes, cfg.hidden)
-        self.blocks = nn.ModuleList([AdaBlock(cfg.hidden, cfg.heads, cfg.lora_rank) for _ in range(cfg.depth)])
-        self.final_norm = nn.LayerNorm(cfg.hidden)
+@torch.no_grad()
+def init_mode_from_backbone(model: fd.FlexDiT, patch: int, rank: int) -> fd.Mode:
+    """Add a mode whose (de-)tokeniser reproduces the pre-trained one on
+    smooth inputs (PI-resize of the embedding; pseudo-inverse of the
+    down-sampling for the de-embedding)."""
+    mode = model.add_mode(patch, rank)
+    p0, c, d = fd.BASE_PATCH, fd.CHANNELS, fd.HIDDEN
+    q_embed = torch.linalg.pinv(bilinear_matrix(p0, patch).T)          # (P^2, p0^2)
+    w = model.embed.weight.detach().double().cpu().reshape(d, c, p0 * p0)
+    w_new = torch.einsum("Pk,dck->dcP", q_embed, w).reshape(d, c * patch * patch)
+    mode.embed.weight.copy_(w_new.to(mode.embed.weight))
+    mode.embed.bias.copy_(model.embed.bias)
+    q_de = torch.linalg.pinv(area_matrix(patch, p0))                   # (P^2, p0^2)
+    wd = model.deembed.weight.detach().double().cpu().reshape(c, p0 * p0, d)
+    bd = model.deembed.bias.detach().double().cpu().reshape(c, p0 * p0)
+    mode.deembed.weight.copy_(torch.einsum("Pk,ckd->cPd", q_de, wd).reshape(-1, d).to(mode.deembed.weight))
+    mode.deembed.bias.copy_(torch.einsum("Pk,ck->cP", q_de, bd).reshape(-1).to(mode.deembed.bias))
+    return mode
 
-    def _patchify(self, x: torch.Tensor, patch: int) -> torch.Tensor:
-        b, c, h, w = x.shape
-        return F.unfold(x, kernel_size=patch, stride=patch).transpose(1, 2)
 
-    def _unpatchify(self, tokens: torch.Tensor, patch: int) -> torch.Tensor:
-        b, n, dim = tokens.shape
-        side = int(math.sqrt(n))
-        x = tokens.transpose(1, 2)
-        return F.fold(x, output_size=(side * patch, side * patch), kernel_size=patch, stride=patch)
+def load_backbone(device: torch.device, modes: dict[int, int] | None = None,
+                  path: Path = BACKBONE_PATH) -> fd.FlexDiT:
+    model = fd.FlexDiT()
+    model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True), strict=True)
+    model.to(device)
+    for p in model.parameters():
+        p.requires_grad_(False)
+    for patch, rank in sorted((modes or {}).items()):
+        init_mode_from_backbone(model, patch, rank)
+    return model
 
-    def _embed(self, patches: torch.Tensor, patch: int) -> torch.Tensor:
-        if self.flex and patch == self.cfg.patch_powerful:
-            return self.powerful_patch_embed(patches)
-        if not self.flex or patch == self.base_patch:
-            return F.linear(patches, self.patch_embed.weight, self.patch_embed.bias)
-        w = _project_spatial_weight(self.patch_embed.weight, self.base_patch, patch, self.cfg.channels)
-        return F.linear(patches, w, self.patch_embed.bias)
 
-    def _decode(self, x: torch.Tensor, patch: int) -> torch.Tensor:
-        if self.flex and patch == self.cfg.patch_powerful:
-            return self.powerful_patch_out(x)
-        if not self.flex or patch == self.base_patch:
-            return self.patch_out(x)
-        # De-embedding maps hidden to pixels, so project transposed spatial weights.
-        w = self.patch_out.weight.T
-        w = _project_spatial_weight(w, self.base_patch, patch, self.cfg.channels).T
-        b = self.patch_out.bias.view(self.cfg.channels, self.base_patch * self.base_patch)
-        q = torch.linalg.pinv(_resize_matrix(self.base_patch, patch, b.device))
-        b = torch.einsum("cp,pq->cq", b, q).reshape(-1)
-        return F.linear(x, w, b)
+# ---------------------------------------------------------------------------
+# Compute plans (inference scheduler)
+# ---------------------------------------------------------------------------
 
-    def _pos(self, patch: int, batch: int, device: torch.device) -> torch.Tensor:
-        side = self.cfg.image_size // patch
-        full = int(math.sqrt(self.pos_embed.shape[0]))
-        pos = self.pos_embed.view(1, full, full, -1).permute(0, 3, 1, 2)
-        pos = F.interpolate(pos, size=(side, side), mode="bilinear", align_corners=False)
-        return pos.permute(0, 2, 3, 1).reshape(1, side * side, -1).expand(batch, -1, -1)
 
-    def forward(self, x: torch.Tensor, t: torch.Tensor, labels: torch.Tensor, patch: int) -> torch.Tensor:
-        patches = self._patchify(x, patch)
-        h = self._embed(patches, patch)
-        h = h + self._pos(patch, x.shape[0], x.device)
-        use_weak_adapters = self.flex and patch == self.cfg.patch_weak
-        if use_weak_adapters:
-            h = h + self.weak_patch_embed[None, None]
+def plan_weak_first(budget: float, ranks: dict[int, int], weak: int = 4) -> list[int]:
+    """Weak model for the first T_weak steps, powerful for the rest; smallest
+    T_weak that fits the budget."""
+    for w in range(fd.SAMPLING_STEPS + 1):
+        plan = [weak] * w + [fd.BASE_PATCH] * (fd.SAMPLING_STEPS - w)
+        if fd.plan_normalized_flops(plan, ranks) <= budget:
+            return plan
+    raise ValueError(f"budget {budget} is below the all-weak cost")
+
+
+def plan_weak_last(budget: float, ranks: dict[int, int], weak: int = 4) -> list[int]:
+    """Same number of weak steps, but at the end of sampling (paper Fig. 19 ablation)."""
+    return plan_weak_first(budget, ranks, weak)[::-1]
+
+
+def plan_all_weak(budget: float, ranks: dict[int, int], weak: int = 4) -> list[int]:
+    plan = [weak] * fd.SAMPLING_STEPS
+    if fd.plan_normalized_flops(plan, ranks) > budget:
+        raise ValueError(f"budget {budget} is below the all-weak cost")
+    return plan
+
+
+def plan_coarse_to_fine(budget: float, ranks: dict[int, int], max_coarsest: int = 40) -> list[int]:
+    """Several weak modes, coarsest first: maximise powerful steps at the end;
+    among the weak steps use the coarsest mode only as much as the budget
+    requires (and at most for the first ``max_coarsest`` steps)."""
+    weak_modes = sorted(ranks)
+    if len(weak_modes) == 1:
+        return plan_weak_first(budget, ranks, weak_modes[0])
+    fine, coarse = weak_modes[0], weak_modes[-1]
+    n = fd.SAMPLING_STEPS
+    for n_pow in range(n, -1, -1):
+        n_weak = n - n_pow
+        for k in range(0, min(n_weak, max_coarsest) + 1):
+            plan = [coarse] * k + [fine] * (n_weak - k) + [fd.BASE_PATCH] * n_pow
+            if fd.plan_normalized_flops(plan, ranks) <= budget:
+                return plan
+    raise ValueError(f"budget {budget} cannot be met")
+
+
+POLICIES = {
+    "weak_first": plan_weak_first,
+    "weak_last": plan_weak_last,
+    "all_weak": plan_all_weak,
+    "coarse_to_fine": plan_coarse_to_fine,
+}
+
+
+def build_plans(policy: str, ranks: dict[int, int]) -> dict[str, list[int]]:
+    fn = POLICIES[policy]
+    plans = {}
+    for name, budget in fd.BUDGETS.items():
+        if policy == "coarse_to_fine":
+            plans[name] = fn(budget, ranks)
         else:
-            h = h + self.patch_embed_id(torch.full((x.shape[0],), patch, device=x.device))[:, None]
-        cond = self.time_mlp(timestep_embedding(t, self.cfg.hidden)) + self.class_embed(labels)
-        for block in self.blocks:
-            h = block(h, cond, use_lora=use_weak_adapters)
-        out = self._decode(self.final_norm(h), patch)
-        return self._unpatchify(out, patch)
+            plans[name] = fn(budget, ranks, min(ranks))
+    return plans
 
 
-class GaussianDiffusion:
-    def __init__(self, timesteps: int, device: torch.device):
-        self.timesteps = timesteps
-        betas = torch.linspace(1e-4, 0.02, timesteps, device=device)
-        alphas = 1.0 - betas
-        self.alphas = alphas
-        self.alpha_bars = torch.cumprod(alphas, dim=0)
-        self.betas = betas
-
-    def q_sample(self, x0: torch.Tensor, t: torch.Tensor, noise: torch.Tensor) -> torch.Tensor:
-        ab = self.alpha_bars[t].view(-1, 1, 1, 1)
-        return ab.sqrt() * x0 + (1.0 - ab).sqrt() * noise
-
-    @torch.no_grad()
-    def sample(self, model: nn.Module, labels: torch.Tensor, weak_steps: int, patch_weak: int, patch_powerful: int) -> torch.Tensor:
-        x = torch.randn(labels.numel(), 1, 32, 32, device=labels.device)
-        for i, step in enumerate(reversed(range(self.timesteps))):
-            t = torch.full((labels.numel(),), step, device=labels.device, dtype=torch.long)
-            patch = patch_weak if i < weak_steps else patch_powerful
-            eps = model(x, t, labels, patch)
-            alpha = self.alphas[step]
-            abar = self.alpha_bars[step]
-            beta = self.betas[step]
-            x = (x - beta / (1.0 - abar).sqrt() * eps) / alpha.sqrt()
-            if step > 0:
-                x = x + beta.sqrt() * torch.randn_like(x)
-        return x.clamp(-1, 1)
+def write_plans(out: Path, policy: str, ranks: dict[int, int]) -> dict:
+    plans = build_plans(policy, ranks)
+    (out / "plans.json").write_text(json.dumps(plans) + "\n")
+    summary = {}
+    for name, plan in plans.items():
+        summary[name] = {
+            "normalized_flops": fd.plan_normalized_flops(plan, ranks),
+            "patch_counts": {str(p): plan.count(p) for p in sorted(set(plan))},
+        }
+        print(f"  {name}: {summary[name]}", flush=True)
+    return summary
 
 
-def copy_static_to_flex(static: FlexiDiT, flex: FlexiDiT) -> None:
-    flex.blocks.load_state_dict(static.blocks.state_dict())
-    flex.final_norm.load_state_dict(static.final_norm.state_dict())
-    flex.time_mlp.load_state_dict(static.time_mlp.state_dict())
-    flex.class_embed.load_state_dict(static.class_embed.state_dict())
+# ---------------------------------------------------------------------------
+# Distillation fine-tuning
+# ---------------------------------------------------------------------------
+
+
+def parse_map(text: str) -> dict[int, int]:
+    out = {}
+    for item in filter(None, (s.strip() for s in text.split(","))):
+        k, v = item.split(":")
+        out[int(k)] = int(v)
+    return out
+
+
+def train(args) -> None:
+    device = torch.device(args.device)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    work = out / "work"
+    work.mkdir(exist_ok=True)
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.allow_tf32 = True
+
+    ranks = parse_map(args.modes)
+    t_min = {p: 0 for p in ranks}
+    t_min.update(parse_map(args.t_min))
+    torch.manual_seed(args.seed)
+    model = load_backbone(device, ranks, Path(args.backbone))
+    params = [p for n, p in model.named_parameters() if n.startswith("modes.")]
+    for p in params:
+        p.requires_grad_(True)
+    ema = [p.detach().clone() for p in params]
+    opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=args.weight_decay, betas=(0.9, 0.999))
+
+    images, labels = cifar.load_train(device)
+    ac = fd.alphas_cumprod().to(device=device, dtype=torch.float32)
+    amp = device.type == "cuda" and torch.cuda.is_bf16_supported()
+    gen = torch.Generator(device=device)
+
+    start, history = 0, []
+    ckpt_path = work / "ckpt.pt"
+    if ckpt_path.exists():
+        ck = torch.load(ckpt_path, map_location=device, weights_only=True)
+        for p, v in zip(params, ck["params"]):
+            p.data.copy_(v)
+        for e, v in zip(ema, ck["ema"]):
+            e.copy_(v)
+        opt.load_state_dict(ck["opt"])
+        start = int(ck["step"])
+        history = json.loads((work / "history.json").read_text())
+        print(f"resumed at step {start}", flush=True)
+
+    t0 = time.time()
+    running = {p: 0.0 for p in ranks}
+    for step in range(start, args.steps):
+        lr = args.lr * min(1.0, (step + 1) / max(1, args.warmup))
+        for group in opt.param_groups:
+            group["lr"] = lr
+        opt.zero_grad(set_to_none=True)
+        for mi, (patch, _) in enumerate(sorted(ranks.items())):
+            gen.manual_seed(args.seed * 1_000_003 + step * 16 + mi)
+            idx = torch.randint(0, images.shape[0], (args.batch,), device=device, generator=gen)
+            x0 = images[idx].float() / 127.5 - 1.0
+            flip = torch.rand(args.batch, device=device, generator=gen) < 0.5
+            x0 = torch.where(flip[:, None, None, None], x0.flip(3), x0)
+            y = labels[idx]
+            t = torch.randint(t_min[patch], fd.NUM_TRAIN_TIMESTEPS, (args.batch,), device=device, generator=gen)
+            noise = torch.randn(x0.shape, device=device, generator=gen)
+            a = ac[t][:, None, None, None]
+            xt = a.sqrt() * x0 + (1 - a).sqrt() * noise
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
+                with torch.no_grad():
+                    target = model(xt, t, y, fd.BASE_PATCH).float()
+                pred = model(xt, t, y, patch).float()
+            loss = F.mse_loss(pred, target)
+            loss.backward()
+            running[patch] += float(loss.detach())
+        if args.clip > 0:
+            torch.nn.utils.clip_grad_norm_(params, args.clip)
+        opt.step()
+        decay = min(args.ema, (1 + step) / (10 + step))
+        torch._foreach_mul_(ema, decay)
+        torch._foreach_add_(ema, [p.detach() for p in params], alpha=1 - decay)
+
+        if (step + 1) % args.log_every == 0:
+            rec = {"step": step + 1, "lr": lr, "seconds": round(time.time() - t0, 1)}
+            for p in ranks:
+                rec[f"distill_loss_p{p}"] = running[p] / args.log_every
+                running[p] = 0.0
+            history.append(rec)
+            print(json.dumps(rec), flush=True)
+        if (step + 1) % args.ckpt_every == 0 and step + 1 < args.steps:
+            tmp = work / "ckpt.tmp"
+            torch.save({"params": [p.detach() for p in params], "ema": ema, "opt": opt.state_dict(),
+                        "step": step + 1}, tmp)
+            (work / "history.json").write_text(json.dumps(history))
+            os.replace(tmp, ckpt_path)
+
     with torch.no_grad():
-        flex.pos_embed.copy_(static.pos_embed)
-        flex.patch_embed_id.load_state_dict(static.patch_embed_id.state_dict())
-        flex.powerful_patch_embed.load_state_dict(static.patch_embed.state_dict())
-        flex.powerful_patch_out.load_state_dict(static.patch_out.state_dict())
-        # Initialize weak underlying patch-4 weights from patch-2 static weights by bilinear projection.
-        w = _project_spatial_weight(static.patch_embed.weight, static.cfg.patch_powerful, flex.cfg.patch_weak, static.cfg.channels)
-        flex.patch_embed.weight.copy_(w)
-        flex.patch_embed.bias.copy_(static.patch_embed.bias)
-        wout = _project_spatial_weight(static.patch_out.weight.T, static.cfg.patch_powerful, flex.cfg.patch_weak, static.cfg.channels).T
-        flex.patch_out.weight.copy_(wout)
-        b = static.patch_out.bias.view(static.cfg.channels, static.cfg.patch_powerful ** 2)
-        q = torch.linalg.pinv(_resize_matrix(static.cfg.patch_powerful, flex.cfg.patch_weak, b.device))
-        flex.patch_out.bias.copy_(torch.einsum("cp,pq->cq", b, q).reshape(-1))
+        for p, e in zip(params, ema):
+            p.copy_(e)
+    state = {k: v.detach().float().cpu().contiguous() for k, v in fd.mode_state(model).items()}
+    torch.save(state, out / "modes.pt")
+    summary = write_plans(out, args.policy, ranks)
+    n_backbone = sum(v.numel() for v in fd.backbone_state(model).values())
+    n_added = sum(v.numel() for v in state.values())
+    log = {
+        "method": "flexidit_lora_distillation",
+        "config": vars(args),
+        "mode_ranks": {str(k): v for k, v in ranks.items()},
+        "t_min": {str(k): v for k, v in t_min.items()},
+        "added_params": n_added,
+        "added_param_fraction": n_added / n_backbone,
+        "plans": summary,
+        "history": history,
+    }
+    (out / "train_log.json").write_text(json.dumps(log, indent=2) + "\n")
+    shutil.rmtree(work, ignore_errors=True)
+    print(f"saved {out}/modes.pt ({n_added} params, {n_added / n_backbone:.2%} of backbone)", flush=True)
+
+
+def replan(args) -> None:
+    src, out = Path(args.modes_dir), Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    state = torch.load(src / "modes.pt", map_location="cpu", weights_only=True)
+    ranks = {}
+    for key in state:
+        patch = int(key.split(".")[1])
+        down = state.get(f"modes.{patch}.lora.0.qkv.down.weight")
+        ranks[patch] = 0 if down is None else int(down.shape[0])
+    if src.resolve() != out.resolve():
+        shutil.copy(src / "modes.pt", out / "modes.pt")
+    write_plans(out, args.policy, ranks)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    tr = sub.add_parser("train", help="distil new patch-size modes and write modes.pt + plans.json")
+    tr.add_argument("--out", required=True)
+    tr.add_argument("--seed", type=int, default=0)
+    tr.add_argument("--modes", default="4:8", help="patch:lora_rank list, e.g. 4:8 or 4:8,8:4")
+    tr.add_argument("--t-min", default="", help="patch:min_timestep list restricting training timesteps")
+    tr.add_argument("--policy", default="weak_first", choices=sorted(POLICIES))
+    tr.add_argument("--steps", type=int, default=6000)
+    tr.add_argument("--batch", type=int, default=512)
+    tr.add_argument("--lr", type=float, default=8e-4)
+    tr.add_argument("--weight-decay", type=float, default=1e-2)
+    tr.add_argument("--clip", type=float, default=0.02)
+    tr.add_argument("--warmup", type=int, default=250)
+    tr.add_argument("--ema", type=float, default=0.9999)
+    tr.add_argument("--log-every", type=int, default=250)
+    tr.add_argument("--ckpt-every", type=int, default=2000)
+    tr.add_argument("--device", default="cuda")
+    tr.add_argument("--backbone", default=str(BACKBONE_PATH), help="the provided pre-trained backbone")
+    pl = sub.add_parser("plan", help="write plans.json for existing modes with another policy")
+    pl.add_argument("--modes-dir", required=True)
+    pl.add_argument("--out", required=True)
+    pl.add_argument("--policy", required=True, choices=sorted(POLICIES))
+    args = ap.parse_args()
+    if args.cmd == "train":
+        train(args)
+    else:
+        replan(args)
+
+
+if __name__ == "__main__":
+    main()

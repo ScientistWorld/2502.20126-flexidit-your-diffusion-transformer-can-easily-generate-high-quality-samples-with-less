@@ -1,11 +1,17 @@
 # Experiment Overview
 
-## synthetic_class_conditioned_generation
+## class_conditional_generation_at_compute_budgets
 
-Tests the central benchmark question in a scaled setting: whether generated images remain close to a fixed class-conditioned target distribution while denoising compute is reduced. The experiment also checks that sample diversity does not collapse and that any quality result is reported together with compute usage.
+Establishes how much sample quality a pre-trained class-conditional diffusion
+transformer keeps when the total inference compute of sampling is capped at
+80%, 60%, 45% and 30% of its full 100-step cost, while the model itself stays
+exactly as pre-trained at full compute.
 
-The full-compute entries test whether a compute-adaptive generator preserves the reference setting. The lower-compute entries trace the quality-compute tradeoff across progressively cheaper generation settings, with all per-step compute accounting reported as normalized FLOPs rather than wall-clock time.
-
-## weak_powerful_prediction_alignment
-
-Tests whether lower-compute and full-compute predictions are better aligned on early high-noise denoising states than on late low-noise states. This checks that compute reductions follow the temporal structure of the generation process while keeping a separate full-compute preservation check.
+Each submission is scored at all four budgets; each budget is one entry with
+FID of 10,000 samples that the evaluator generates itself (fixed sampler,
+fixed noise, CIFAR-10 test images as the reference on the hidden test). The
+budgets are hard constraints: exceeding any of them, or changing the
+pre-trained model, fails the submission in every entry. Two fixed reference
+points frame the result: the pre-trained model at full compute (the quality to
+keep) and the pre-trained model with fewer sampling steps at the same budget
+(the obvious way to save compute, which a useful method must beat).
