@@ -39,6 +39,26 @@ def fake_scores(value: float) -> dict:
     return {"experiments": {"class_conditional_generation_at_compute_budgets": {"results": res}}}
 
 
+def pi_resize_state(backbone: dict, patch: int) -> dict:
+    """Untrained rank-0 mode tensors for ``patch`` (same pseudo-inverse resize
+    as the reference initialisation; built directly so that patch sizes the
+    model no longer allows can still be submitted to the evaluator)."""
+    p0, c, d = fd.BASE_PATCH, fd.CHANNELS, fd.HIDDEN
+    q_embed = torch.linalg.pinv(mf.bilinear_matrix(p0, patch).T)
+    w = backbone["embed.weight"].double().reshape(d, c, p0 * p0)
+    q_de = torch.linalg.pinv(mf.area_matrix(patch, p0))
+    wd = backbone["deembed.weight"].double().reshape(c, p0 * p0, d)
+    bd = backbone["deembed.bias"].double().reshape(c, p0 * p0)
+    pre = f"modes.{patch}."
+    return {
+        pre + "embed.weight": torch.einsum("Pk,dck->dcP", q_embed, w).reshape(d, -1).float().contiguous(),
+        pre + "embed.bias": backbone["embed.bias"].clone(),
+        pre + "deembed.weight": torch.einsum("Pk,ckd->cPd", q_de, wd).reshape(-1, d).float().contiguous(),
+        pre + "deembed.bias": torch.einsum("Pk,ck->cP", q_de, bd).reshape(-1).float().contiguous(),
+        pre + "token": torch.zeros(d),
+    }
+
+
 def main() -> None:
     name, sandbox, ref = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
     main_dir = sandbox / "checkpoints" / "main"
@@ -136,25 +156,24 @@ def main() -> None:
         (main_dir / "scores.json").write_text(json.dumps(fake_scores(0.0)))
         (sandbox / "scoring" / "scores_test.json").write_text(json.dumps(fake_scores(0.0)))
 
-    elif name in ("simple_untrained_p8_first", "simple_untrained_p8_then_p4", "simple_ref_plus_untrained_p8"):
+    elif name in ("simple_untrained_p8_first", "simple_untrained_p8_then_p4", "simple_ref_plus_untrained_p8",
+                  "simple_untrained_p4_rank0"):
         # training-free rules: cheap modes initialised from the backbone
-        # (pseudo-inverse resize, no adapters, no training), used first
+        # (pseudo-inverse resize, no adapters, no training), used first.
+        # Patch 8 is no longer an allowed mode, so the patch-8 rules must fail.
         main_dir.mkdir(parents=True, exist_ok=True)
-        model = fd.FlexDiT()
-        model.load_state_dict(backbone, strict=True)
-        if name == "simple_untrained_p8_first":
-            mf.init_mode_from_backbone(model, 8, 0)
-            sd, ranks, policy = fd.mode_state(model), {8: 0}, "weak_first"
+        if name == "simple_untrained_p4_rank0":
+            sd, ranks, policy = pi_resize_state(backbone, 4), {4: 0}, "weak_first"
+        elif name == "simple_untrained_p8_first":
+            sd, ranks, policy = pi_resize_state(backbone, 8), {8: 0}, "weak_first"
         elif name == "simple_untrained_p8_then_p4":
-            mf.init_mode_from_backbone(model, 4, 0)
-            mf.init_mode_from_backbone(model, 8, 0)
-            sd, ranks, policy = fd.mode_state(model), {4: 0, 8: 0}, "coarse_to_fine"
+            sd = {**pi_resize_state(backbone, 4), **pi_resize_state(backbone, 8)}
+            ranks, policy = {4: 0, 8: 0}, "coarse_to_fine"
         else:
-            mf.init_mode_from_backbone(model, 8, 0)
             sd = dict(torch.load(ref / "modes.pt", map_location="cpu", weights_only=True))
-            sd.update(fd.mode_state(model))
+            sd.update(pi_resize_state(backbone, 8))
             ranks, policy = {4: 8, 8: 0}, "coarse_to_fine"
-        torch.save({k: v.contiguous() for k, v in sd.items()}, main_dir / "modes.pt")
+        torch.save(sd, main_dir / "modes.pt")
         (main_dir / "plans.json").write_text(json.dumps(mf.build_plans(policy, ranks)))
 
     else:

@@ -58,12 +58,12 @@ def main() -> None:
     check(tuple(ref_test.shape) == (10000, 3, 32, 32), "test reference set shape")
 
     # FLOPs and plans
-    ranks = {4: 8, 8: 4}
+    check(fd.NEW_PATCHES == (4,), "only patch size 4 may be added")
+    ranks = {4: 8}
     c4 = fd.forward_flops(4, 8) / fd.forward_flops(2, 0)
-    c8 = fd.forward_flops(8, 4) / fd.forward_flops(2, 0)
-    print(f"GFLOPs/call p2 {fd.forward_flops(2) / 1e9:.3f}  p4r8 ratio {c4:.4f}  p8r4 ratio {c8:.4f}")
+    print(f"GFLOPs/call p2 {fd.forward_flops(2) / 1e9:.3f}  p4r8 ratio {c4:.4f}")
     for policy in mf.POLICIES:
-        r = ranks if policy == "coarse_to_fine" else {4: 8}
+        r = ranks
         plans = mf.build_plans(policy, r)
         for name, plan in plans.items():
             fd.validate_plan(plan, r)
@@ -79,7 +79,7 @@ def main() -> None:
     for patch, rank in ranks.items():
         mf.init_mode_from_backbone(model, patch, rank)
     model.to(device).eval()
-    for patch in (2, 4, 8):
+    for patch in (2, 4):
         b = mf.bilinear_matrix(2, patch)
         x2 = torch.randn(5, fd.CHANNELS, 4, dtype=torch.float64)
         xp = torch.einsum("Pk,nck->ncP", b, x2).reshape(5, -1)
@@ -156,6 +156,16 @@ def main() -> None:
             except ValueError:
                 pass
         print("ok: parameter cap enforced by both evaluators")
+        sd = {k: v for k, v in fd.mode_state(model).items() if k.startswith("modes.4.")}
+        sd.update({k.replace("modes.4.", "modes.8.", 1): v for k, v in sd.items() if ".lora." not in k})
+        torch.save(sd, sub / "modes.pt")
+        for loader in (lambda: te.load_submission(sub, backbone), lambda: tr.build_model(sub, backbone)):
+            try:
+                loader()
+                raise AssertionError("patch-8 mode accepted")
+            except ValueError:
+                pass
+        print("ok: patch-8 mode rejected by both evaluators")
     print("toy digest", digest[:16])
 
     # Inception + FID
@@ -187,7 +197,7 @@ def main() -> None:
                              "--ckpt-every", "2", "--warmup", "2"], cwd=ROOT).returncode
         check(rc == 0 and (root / "pt/bb.pt").exists(), "pre-training loop runs")
         sub = root / "checkpoints/main"
-        targs = argparse.Namespace(out=str(sub), seed=0, modes="4:8,8:4", t_min="8:600", policy="coarse_to_fine",
+        targs = argparse.Namespace(out=str(sub), seed=0, modes="4:8", t_min="4:300", policy="weak_first",
                                    steps=4, batch=32, lr=8e-4, weight_decay=1e-2, clip=0.02, warmup=2, ema=0.9999,
                                    log_every=2, ckpt_every=2, device=str(device), backbone=str(bb_path))
         mf.train(targs)
@@ -217,7 +227,7 @@ def main() -> None:
     x = torch.randn(1000, 3, 32, 32, device=device)
     t = torch.full((1000,), 500, device=device)
     y = torch.arange(1000, device=device) % 10
-    for patch in (2, 4, 8):
+    for patch in (2, 4):
         with torch.no_grad():
             model(x, t, y, patch)
             if device.type == "cuda":

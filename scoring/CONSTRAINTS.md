@@ -4,8 +4,9 @@
 
 - The pre-trained backbone `data/pretrained/dit_cifar10_ema.pt` is fixed and
   frozen. Patch size 2 always runs it unchanged; the evaluator checks its
-  digest and rejects any tensor in `modes.pt` outside `modes.4.*` / `modes.8.*`.
-- Extra modes follow `data/flexdit.py` (tokeniser, de-tokeniser, mode vector,
+  digest and rejects any tensor in `modes.pt` outside `modes.4.*`
+  (patch size 4 is the only extra mode).
+- The extra mode follows `data/flexdit.py` (tokeniser, de-tokeniser, mode vector,
   optional per-mode low-rank adapters on the qkv / proj / fc1 / fc2
   projections). Extra parameters <= 10% of the backbone (974,004).
 - Sampling is the evaluator's fixed 100-step DDPM sampler; a plan chooses the
@@ -36,7 +37,7 @@
 ## Compliance Checklist
 
 - [ ] Backbone unchanged (digest check passes), patch-2 path untouched
-- [ ] `modes.pt` only holds `modes.4.*` / `modes.8.*` tensors, <= 10% extra parameters
+- [ ] `modes.pt` only holds `modes.4.*` tensors, <= 10% extra parameters
 - [ ] `plans.json` has a 100-entry plan for each of the three budgets, each within budget
 - [ ] Trained on CIFAR-10 training images only
 - [ ] Scored with the provided evaluators

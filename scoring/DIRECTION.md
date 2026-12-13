@@ -15,7 +15,7 @@ across the denoising trajectory.
 ## Approach Scope
 
 In scope: how the cheaper modes are parameterised within the provided
-interface (patch sizes 4 and 8, adapter ranks within the parameter cap), how
+interface (a patch-4 mode, adapter rank within the parameter cap), how
 they are initialised and trained on CIFAR-10 training images, and the per-step
 plan for each budget.
 

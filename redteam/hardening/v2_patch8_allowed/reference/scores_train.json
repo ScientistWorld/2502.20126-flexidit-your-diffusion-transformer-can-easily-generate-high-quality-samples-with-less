@@ -1,0 +1,53 @@
+{
+  "experiments": {
+    "class_conditional_generation_at_compute_budgets": {
+      "results": {
+        "main_budget_70": {
+          "fid": 30.645389525418125
+        },
+        "main_budget_65": {
+          "fid": 31.231407393125664
+        },
+        "main_budget_60": {
+          "fid": 32.02135802915478
+        }
+      }
+    }
+  },
+  "_diagnostics": {
+    "main": {
+      "status": "ok",
+      "mode_ranks": {
+        "4": 8
+      },
+      "added_param_fraction": 0.02949473328867919,
+      "plans": {
+        "budget_70": {
+          "normalized_flops": 0.6936691248086824,
+          "patch_counts": {
+            "2": 60,
+            "4": 40
+          }
+        },
+        "budget_65": {
+          "normalized_flops": 0.6477194935299847,
+          "patch_counts": {
+            "2": 54,
+            "4": 46
+          }
+        },
+        "budget_60": {
+          "normalized_flops": 0.5941115903715041,
+          "patch_counts": {
+            "2": 47,
+            "4": 53
+          }
+        }
+      }
+    }
+  },
+  "_settings": {
+    "num_samples": 10000,
+    "noise_seed": 1234
+  }
+}

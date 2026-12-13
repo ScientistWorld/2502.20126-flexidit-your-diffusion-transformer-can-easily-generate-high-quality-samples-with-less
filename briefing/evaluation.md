@@ -13,7 +13,7 @@ as failed.
 
 1. Load the provided pre-trained backbone `data/pretrained/dit_cifar10_ema.pt`;
    its digest must match the one recorded by the evaluator.
-2. Load the submission's extra modes from `modes.pt` (only `modes.<4|8>.*`
+2. Load the submission's extra modes from `modes.pt` (only `modes.4.*`
    tensors are accepted; at most 10% extra parameters relative to the
    backbone).
 3. Read `plans.json`: one list of 100 patch sizes per budget (first entry =

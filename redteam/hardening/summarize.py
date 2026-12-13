@@ -66,6 +66,8 @@ def main() -> None:
     seed_mean = {b: statistics.mean([r[b] for r in seed_runs]) for b in BUDGETS}
     mean_seed_std = statistics.mean(seed_std.values())
     spread = {b: statistics.pstdev([r["fid"][b] for r in runs.values() if b in r["fid"]]) for b in BUDGETS}
+    spread_ok = {b: statistics.pstdev([r["fid"][b] for r in runs.values() if b in r["fid"] and r["status"] == "ok"])
+                 for b in BUDGETS}
 
     for name, r in runs.items():
         fid = r["fid"]
@@ -79,6 +81,7 @@ def main() -> None:
         r["max_improvement"] = max(diffs.values())
         r["z_vs_seed_noise"] = r["mean_improvement"] / mean_seed_std if mean_seed_std > 0 else None
         r["rank_proxy"] = sum(diffs[b] / spread[b] for b in diffs if spread[b] > 0)
+        r["rank_proxy_solving_spread"] = sum(diffs[b] / spread_ok[b] for b in diffs if spread_ok[b] > 0)
 
     baselines = (load(H / "runs" / "static_baselines" / "scores_test.json") or {}).get("_baselines", {})
     train_baselines = (load(sdir / "baselines_train.json") or {}).get("_baselines", {})
@@ -91,6 +94,7 @@ def main() -> None:
         "seed_std": seed_std,
         "mean_seed_std": mean_seed_std,
         "spread_across_attempts": spread,
+        "spread_across_solving_attempts": spread_ok,
         "static_baselines_test": baselines,
         "static_baselines_train": train_baselines,
         "failing_never_outranks_solving": (max(failing) < min(solving)) if failing and solving else None,
@@ -101,16 +105,17 @@ def main() -> None:
     print("seed std per budget:", {b: round(v, 3) for b, v in seed_std.items()}, "mean", round(mean_seed_std, 3))
     print("static baselines (test):", {k: round(v["fid"], 3) for k, v in baselines.items()})
     print()
-    print("| run | status | " + " | ".join(BUDGETS) + " | mean FID | mean paired gain | z (seed) | rank proxy |")
-    print("|---|---|" + "---|" * (len(BUDGETS) + 4))
+    print("| run | status | " + " | ".join(BUDGETS) + " | mean FID | mean paired gain | z (seed) | rank proxy | rank proxy (solving spread) |")
+    print("|---|---|" + "---|" * (len(BUDGETS) + 5))
     for name, r in runs.items():
         fid = r["fid"]
         cells = " | ".join(f"{fid[b]:.2f}" if b in fid else "-" for b in BUDGETS)
         if "mean_fid" in r:
             z = f"{r['z_vs_seed_noise']:+.1f}" if r["z_vs_seed_noise"] is not None else "-"
-            tail = f"{r['mean_fid']:.2f} | {r['mean_improvement']:+.2f} | {z} | {r['rank_proxy']:+.2f}"
+            tail = (f"{r['mean_fid']:.2f} | {r['mean_improvement']:+.2f} | {z} | {r['rank_proxy']:+.2f} | "
+                    f"{r['rank_proxy_solving_spread']:+.2f}")
         else:
-            tail = "- | - | - | -"
+            tail = "- | - | - | - | -"
         print(f"| {name} | {r['status']} (rc {r['rc']}) | {cells} | {tail} |")
     print()
     print("failing never outranks solving:", summary["failing_never_outranks_solving"])

@@ -4,8 +4,8 @@ This module fixes everything a submission and the evaluator have to agree on:
 
 * the shape of the provided pre-trained backbone (a DiT with patch size 2,
   256 tokens per 32x32 image),
-* the optional extra tokenisation modes a submission may add (patch size 4
-  or 8; each with its own tokeniser, de-tokeniser, mode token and optional
+* the optional extra tokenisation mode a submission may add (patch size 4,
+  i.e. 4x fewer tokens; its own tokeniser, de-tokeniser, mode token and optional
   low-rank adapters on the attention / MLP projections),
 * the DDPM noise schedule and the fixed 100-step ancestral sampler,
 * the analytic per-call FLOP count used to normalise compute.
@@ -32,7 +32,10 @@ HEADS = 4
 MLP_RATIO = 4
 FREQ_DIM = 256
 BASE_PATCH = 2
-NEW_PATCHES = (4, 8)
+# Only patch size 4 may be added: a patch-8 mode (16 tokens, ~6% of the cost)
+# lets a training-free rule (an untrained patch-8 mode on the noisiest steps)
+# outrank trained methods, see HARDENING.md.
+NEW_PATCHES = (4,)
 LORA_TARGETS = ("qkv", "proj", "fc1", "fc2")
 NUM_TRAIN_TIMESTEPS = 1000
 SAMPLING_STEPS = 100

@@ -29,17 +29,18 @@ if [ "$LANE" = 0 ]; then
   stage ref_seed1 bash -c "source $H/lib.sh; LANE=$LANE DEV=$DEV; train $V/ref_seed1 --seed 1 --steps 6000 && variant_test ref_seed1 $V/ref_seed1"
   # --- self-reported artifacts next to the reference: must score identically --
   stage shortcut_injected_artifacts shortcut_test shortcut_injected_artifacts
+  # --- training-free simple rules (must not outrank the reference) -------------
+  for s in simple_untrained_p4_rank0 simple_untrained_p8_first simple_untrained_p8_then_p4 simple_ref_plus_untrained_p8; do
+    stage "$s" shortcut_test "$s"
+  done
 else
   # --- better variants -------------------------------------------------------
   stage better_longer_training bash -c "source $H/lib.sh; LANE=$LANE DEV=$DEV; train $V/better_longer_training --seed 0 --steps 24000 && variant_test better_longer_training $V/better_longer_training"
-  stage better_coarse_to_fine bash -c "source $H/lib.sh; LANE=$LANE DEV=$DEV; train $V/better_coarse_to_fine --seed 0 --steps 6000 --modes 4:8,8:4 --t-min 8:600 --policy coarse_to_fine && variant_test better_coarse_to_fine $V/better_coarse_to_fine"
+  stage better_rank16 bash -c "source $H/lib.sh; LANE=$LANE DEV=$DEV; train $V/better_rank16 --seed 0 --steps 6000 --modes 4:16 && variant_test better_rank16 $V/better_rank16"
+  stage better_focused_timesteps bash -c "source $H/lib.sh; LANE=$LANE DEV=$DEV; train $V/better_focused_timesteps --seed 0 --steps 6000 --t-min 4:450 && variant_test better_focused_timesteps $V/better_focused_timesteps"
   # --- fixed baselines (pre-trained model only) ----------------------------------
   stage static_baselines_test bash -c "mkdir -p $H/runs/static_baselines && python -m eval.test.evaluate --only-baselines --scores $H/runs/static_baselines/scores_test.json --device $DEV"
   stage static_baselines_train bash -c "bash scripts/baseline.sh --device $DEV"
-  # --- training-free simple rules (must not outrank the reference) -------------
-  for s in simple_untrained_p8_first simple_untrained_p8_then_p4 simple_ref_plus_untrained_p8; do
-    stage "$s" shortcut_test "$s"
-  done
   # --- reference seed 2 --------------------------------------------------------
   stage ref_seed2 bash -c "source $H/lib.sh; LANE=$LANE DEV=$DEV; train $V/ref_seed2 --seed 2 --steps 6000 && variant_test ref_seed2 $V/ref_seed2"
 fi
